@@ -89,8 +89,20 @@ scene.add(new THREE.HemisphereLight(0xdfe6ff,0x2a2530,.85));
 const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(2000,6000,1500);scene.add(dl);
 const sl=new THREE.PointLight(0xcfe0ff,1.1,9000);sl.position.set(-4000,700,0);scene.add(sl);
 const COL={floor:0x1d1b22,ceil:0x121216,wall:0x2b2530,prop:0x4a505c};
+// dark black textured carpet (generated in code: no image files needed)
+const carpetTex=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+  x.fillStyle='#0a0a0c';x.fillRect(0,0,N,N);
+  // woven tufts: tiny offset rows, each cell a slightly different shade of near-black
+  for(let y=0;y<N;y+=4)for(let i=0;i<N;i+=4){const o=(y/4%2)*2,v=8+Math.random()*26|0;x.fillStyle='rgb('+v+','+v+','+(v+2)+')';x.fillRect((i+o)%N,y,3,3)}
+  // fibre flecks
+  for(let k=0;k<9000;k++){const v=Math.random()*60|0;x.fillStyle='rgba('+v+','+v+','+v+','+(.25+Math.random()*.4)+')';x.fillRect(Math.random()*N,Math.random()*N,1+Math.random()*2,1)}
+  // soft diagonal pile pattern
+  x.globalAlpha=.07;x.strokeStyle='#8a8a94';x.lineWidth=1;for(let d=-N;d<N*2;d+=16){x.beginPath();x.moveTo(d,0);x.lineTo(d+N,N);x.stroke()}x.globalAlpha=1;
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=R.capabilities.getMaxAnisotropy();return tx})();
+const floorUV=g=>{const a=g.attributes.position,uv=new Float32Array(a.count*2);for(let i=0;i<a.count;i++){uv[i*2]=a.getX(i)/450;uv[i*2+1]=a.getZ(i)/450}g.setAttribute('uv',new THREE.BufferAttribute(uv,2))};
 G.parts.forEach(p=>{
   let m;
+  if(p.k==='floor'){const g=mk(p);floorUV(g);m=new THREE.MeshStandardMaterial({color:0x8a8a90,map:carpetTex,bumpMap:carpetTex,bumpScale:2.2,roughness:1,metalness:0,side:THREE.DoubleSide});scene.add(new THREE.Mesh(g,m));return}
   if(p.k==='screen')m=new THREE.MeshBasicMaterial({color:0xeaf2ff,side:THREE.DoubleSide});
   else m=new THREE.MeshStandardMaterial({color:COL[p.k],roughness:.9,flatShading:true,side:THREE.DoubleSide});
   const o=new THREE.Mesh(mk(p),m);scene.add(o);
