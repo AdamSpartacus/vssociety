@@ -928,7 +928,8 @@ if(this.g){this.t+=1/sampleRate;y*=1-this.g+this.g*Math.sin(6.2832*55*this.t)}
 if(this.m){const v=Math.max(-1,Math.min(1,y*1.2));this.f[this.j++]=v;if(this.j===960){this.port.postMessage(this.f.buffer.slice(0));this.j=0}}
 else{this.s+=y;this.c++;this.d+=1;if(this.d>=st){this.d-=st;let v=this.s/this.c;this.s=0;this.c=0;v=Math.max(-1,Math.min(1,v*1.2));this.o[this.k++]=v*32767;if(this.k===640){this.port.postMessage(this.o.buffer.slice(0));this.k=0}}}}
 return true}}registerProcessor('hall-cap',P)`;
-const mic={ok:false,pend:null,mod:false,stream:null,src:null,wk:null,nodes:[],opus:false};
+let micKeep=null;
+const mic={pre:[],gt:0,ok:false,pend:null,mod:false,stream:null,src:null,wk:null,nodes:[],opus:false};
 let enc=null,ets=0;
 async function makeEncoder(){if(!CAN_ENC||!AC||AC.sampleRate!==48000)return null;const cfg={codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:24000};
   try{const s=await AudioEncoder.isConfigSupported(cfg);if(!s.supported)return null;
@@ -938,8 +939,16 @@ async function prepMic(){
   mic.pend=(async()=>{try{
     const c=ensureAC();if(!c||!navigator.mediaDevices||!c.audioWorklet)throw 0;await c.resume();
     if(!mic.mod){await c.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'application/javascript'})));mic.mod=true}
-    mic.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    mic.src=c.createMediaStreamSource(mic.stream);
+    if(!(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live'))){micKeep=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},voiceIsolation:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000},googEchoCancellation:true,googNoiseSuppression:true,googHighpassFilter:true,googTypingNoiseDetection:true}})}
+    micKeep.getAudioTracks().forEach(t=>t.enabled=true);mic.stream=micKeep;
+    const raw=c.createMediaStreamSource(mic.stream),hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),an=c.createAnalyser(),gate=c.createGain();
+    hp.type='highpass';hp.frequency.value=110;hp.Q.value=.7;lp.type='lowpass';lp.frequency.value=14000;an.fftSize=1024;gate.gain.value=0;
+    raw.connect(hp);hp.connect(lp);lp.connect(an);lp.connect(gate);mic.pre=[raw,hp,lp,an];mic.src=gate;
+    {const buf=new Float32Array(an.fftSize);let floor=-60,hold=0,open=false;
+     mic.gt=setInterval(()=>{an.getFloatTimeDomainData(buf);let sm=0;for(let i=0;i<buf.length;i++)sm+=buf[i]*buf[i];const db=10*Math.log10(sm/buf.length+1e-12);
+       floor=db<floor?db:floor+(db-floor)*.0015;const th=Math.max(-56,floor+10);
+       if(db>th){open=true;hold=Date.now()+280}else if(open&&Date.now()>hold)open=false;
+       gate.gain.setTargetAtTime(open?1:.02,c.currentTime,open?.012:.09)},20)}
     mic.wk=new AudioWorkletNode(c,'hall-cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});
     enc=await makeEncoder();mic.opus=!!enc;
     mic.wk.port.onmessage=e=>{if(!streaming||!online())return;
@@ -948,8 +957,9 @@ async function prepMic(){
     const z=c.createGain();z.gain.value=0;mic.wk.connect(z);z.connect(c.destination);
     mic.ok=true;applyVoice();if(!GH.state.seated)killMic();
   }catch(err){killMic();GH.notify('Microphone unavailable','Allow microphone access to speak.')}mic.pend=null})();return mic.pend}
-function killMic(){mic.ok=false;streaming=false;try{mic.stream&&mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}
-  [mic.src,mic.wk,...mic.nodes].forEach(n=>{try{n&&n.disconnect()}catch(e){}});mic.stream=mic.src=mic.wk=null;mic.nodes=[];if(enc){try{enc.close()}catch(e){}enc=null}}
+addEventListener('pagehide',()=>{try{micKeep&&micKeep.getTracks().forEach(t=>t.stop())}catch(e){}});
+function killMic(){mic.ok=false;streaming=false;clearInterval(mic.gt);try{micKeep&&micKeep.getAudioTracks().forEach(t=>t.enabled=false)}catch(e){}
+  [mic.src,mic.wk,...mic.nodes,...(mic.pre||[])].forEach(n=>{try{n&&n.disconnect()}catch(e){}});mic.stream=mic.src=mic.wk=null;mic.nodes=[];mic.pre=[];if(enc){try{enc.close()}catch(e){}enc=null}}
 function applyVoice(){if(!mic.ok)return;const c=AC,v=GH.state.voice||{enabled:false},p=v.enabled?v.preset:'';
   mic.nodes.forEach(n=>{try{n.disconnect()}catch(e){}});mic.nodes=[];try{mic.src.disconnect()}catch(e){}
   const P={Operator:[1,0],Council:[.76,0],Cipher:[.93,1],Echo:[1,0]}[p]||[1,0],S=mic.src,W=mic.wk,bq=(t,f,g)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;if(g)b.gain.value=g;return b};
