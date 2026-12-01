@@ -916,8 +916,13 @@ addEventListener('pointerdown',ensureAC,true);
 const rx=new Map();
 function rxOf(id){let r=rx.get(id);if(!r){r={dec:null,dts:0,nextT:0};rx.set(id,r)}return r}
 function rxDrop(id){const r=rx.get(id);if(!r)return;if(r.dec){try{r.dec.close()}catch(e){}}rx.delete(id)}
-function schedule(f,rate,r){const c=AC;if(!c||c.state!=='running'||!f.length)return;const b=c.createBuffer(1,f.length,rate);b.copyToChannel(f,0);
-  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(r.nextT<c.currentTime+.02)r.nextT=c.currentTime+.14;s.start(r.nextT);r.nextT+=b.duration}
+let master=null;
+function masterOut(c){if(master&&master.context===c)return master;try{const m=c.createDynamicsCompressor();m.threshold.value=-3;m.knee.value=0;m.ratio.value=20;m.attack.value=.003;m.release.value=.12;m.connect(c.destination);master=m}catch(e){master=c.destination}return master}
+const LEAD=.10,MAXLEAD=.30;
+function schedule(f,rate,r){const c=AC;if(!c||c.state!=='running'||!f.length)return;
+  const now=c.currentTime;if(r.nextT>now+MAXLEAD)return;
+  const b=c.createBuffer(1,f.length,rate);b.copyToChannel(f,0);
+  const s=c.createBufferSource();s.buffer=b;s.connect(masterOut(c));if(r.nextT<now+.01)r.nextT=now+LEAD;s.start(r.nextT);r.nextT+=b.duration}
 function playPcm(u8,r){const n=u8.length&~1;if(n<2)return;const i16=new Int16Array(u8.buffer.slice(u8.byteOffset,u8.byteOffset+n)),f=new Float32Array(i16.length);for(let i=0;i<i16.length;i++)f[i]=i16[i]/32768;schedule(f,16000,r)}
 let warnedDec=false;
 function playOpus(u8,r){if(!CAN_DEC){if(!warnedDec){warnedDec=true;GH.notify('Cannot play voice','This browser cannot decode the hall audio. Update your browser to hear speakers.')}return}
@@ -943,9 +948,9 @@ return true}}registerProcessor('hall-cap',P)`;
 let micKeep=null;
 const mic={pre:[],gt:0,ok:false,pend:null,mod:false,stream:null,src:null,wk:null,nodes:[],opus:false};
 let enc=null,ets=0;
-async function makeEncoder(){if(!CAN_ENC||!AC||AC.sampleRate!==48000)return null;const cfg={codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:24000};
-  try{const s=await AudioEncoder.isConfigSupported(cfg);if(!s.supported)return null;
-    const e=new AudioEncoder({output:ch=>{if(!streaming||!online())return;const u=new Uint8Array(1+ch.byteLength);u[0]=1;ch.copyTo(u.subarray(1));ws.send(u.buffer)},error:()=>{enc=null;mic.opus=false}});e.configure(cfg);return e}catch(e){return null}}
+async function makeEncoder(){if(!CAN_ENC||!AC||AC.sampleRate!==48000)return null;const base={codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:64000},tuned={...base,opus:{application:'voip',complexity:10,frameDuration:20000,useinbandfec:true,usedtx:false,packetlossperc:3}};
+  try{let cfg=tuned,s=await AudioEncoder.isConfigSupported(tuned).catch(()=>null);if(!s||!s.supported){cfg=base;s=await AudioEncoder.isConfigSupported(base);if(!s.supported)return null}
+    const e=new AudioEncoder({output:ch=>{if(!streaming||!online())return;const u=new Uint8Array(1+ch.byteLength);u[0]=1;ch.copyTo(u.subarray(1));ws.send(u.buffer)},error:()=>{enc=null;mic.opus=false}});try{e.configure(cfg)}catch(x){e.configure(base)}return e}catch(e){return null}}
 async function prepMic(){
   if(mic.ok)return;if(mic.pend)return mic.pend;
   mic.pend=(async()=>{try{
