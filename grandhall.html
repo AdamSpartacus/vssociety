@@ -401,7 +401,69 @@ G.parts.forEach(p=>{
 const xs=[...new Set(G.seats.map(s=>Math.round(s[0]/10)))].sort((a,b)=>a-b);
 const zs=[...new Set(G.seats.map(s=>Math.round(s[1]/10)))].sort((a,b)=>b-a);
 const S=G.seats.map((s,i)=>({i,x:s[0],z:s[1],row:xs.indexOf(Math.round(s[0]/10))+1,col:zs.indexOf(Math.round(s[1]/10))+1}));
-const S0=G.seats;const seatMesh=new THREE.InstancedMesh(mk(G.seat),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.62,metalness:.05,emissive:0x2a0206}),S.length);
+// ---------- premium leather detail for the audience seats (procedural, no textures) ----------
+function seatMat(){
+  const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,metalness:.05,emissive:0x1c0104,clearcoat:.35,clearcoatRoughness:.3});
+  m.extensions={derivatives:true};
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying vec3 vON;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vON=normal;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vOP;varying vec3 vON;
+float sH=0.,sRg=.5,sMt=0.;
+float sh21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y)}
+float sCell(vec2 p){vec2 i=floor(p),f=fract(p);float d=1.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 o=vec2(sh21(i+g),sh21(i+g+17.3));d=min(d,length(g+o-f))}return d}
+vec3 sBump(vec3 sp,vec3 sn,vec2 dh,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,sn),r2=cross(sn,sx);float det=dot(sx,r1)*fd;vec3 gr=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*sn-gr)}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+{
+  vec3 P=vOP,N=normalize(vON),A=abs(N);
+  float fw=length(fwidth(P));
+  vec2 uv=(A.x>=A.y&&A.x>=A.z)?P.zy:(A.y>=A.z?P.zx:P.xy);
+  float h=0.,dark=0.,thread=0.,btn=0.,crown=0.,qa=0.;
+  // fine pebbled leather grain (fades with distance)
+  float gr=sCell(uv/4.2);
+  float gA=1.-smoothstep(.7,2.4,fw);
+  h+=gA*(.55-gr)*1.2;
+  float fine=1.-smoothstep(1.2,4.,fw);
+  // quilted diamond backrest, seat-back front + rear, smooth medallion left clear for the logo
+  float bk=smoothstep(48.,64.,P.x)*smoothstep(.35,.65,A.x)*(1.-smoothstep(70.,86.,abs(P.z)));
+  float dec=N.x>0.?1.-smoothstep(68.,100.,length(vec2(P.z,P.y-303.))):0.;
+  qa=bk*(1.-dec);
+  const float D=64.;
+  vec2 q=vec2(uv.x+uv.y,uv.x-uv.y)/D;
+  vec2 f=fract(q)-.5;vec2 e=.5-abs(f);float m=min(e.x,e.y);
+  float pil=pow(smoothstep(0.,.5,m),.65);
+  h+=qa*7.*pil;crown+=qa*pil;
+  dark+=qa*(1.-smoothstep(0.,.13,m));
+  float along=e.x<e.y?q.y:q.x;
+  float sl=exp(-pow((m-.075)/.018,2.));
+  thread+=qa*sl*step(.42,fract(along*D/6.5))*fine;
+  float bd=length(e);
+  float b=1.-smoothstep(.05,.085,bd);
+  h-=qa*b*3.;btn+=qa*b;
+  // channel-quilted seat cushion
+  float cu=smoothstep(.5,.8,A.y)*(1.-smoothstep(46.,62.,P.x))*(1.-smoothstep(70.,86.,abs(P.z)));
+  float fz=fract(P.z/46.+.5)-.5;float me=.5-abs(fz);
+  float cp=pow(smoothstep(0.,.5,me),.65);
+  h+=cu*4.*cp;crown+=cu*cp;
+  dark+=cu*(1.-smoothstep(0.,.12,me));
+  thread+=cu*exp(-pow((me-.08)/.02,2.))*step(.42,fract(P.x/6.5))*fine;
+  sH=h;
+  // colour: crease shadow, crown lift, base occlusion, gold thread, brass buttons
+  diffuseColor.rgb*=1.-dark*.5;
+  diffuseColor.rgb*=1.+(crown-.5*(qa+cu))*.22;
+  diffuseColor.rgb*=mix(.6,1.,smoothstep(20.,130.,P.y));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.58,.34),clamp(thread,0.,1.)*.85);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.34,.16),clamp(btn,0.,1.));
+  sRg=clamp(.44+gr*.3*gA+dark*.22-crown*.05,.18,1.);
+  sRg=mix(sRg,.28,clamp(btn,0.,1.));sMt=clamp(btn,0.,1.)*.85;
+}`)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=sRg;')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=max(metalnessFactor,sMt);')
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=sBump(-vViewPosition,normal,vec2(dFdx(sH),dFdy(sH)),faceDirection);');
+  };
+  return m}
+const S0=G.seats;const seatMesh=new THREE.InstancedMesh(mk(G.seat),seatMat(),S.length);
 const BASE=new THREE.Color(0xc2121f),SELC=new THREE.Color(2.3,.5,.55),HOV=new THREE.Color(0xff5a64);
 const M4=new THREE.Matrix4();
 const dGeo=new THREE.PlaneGeometry(105,105);dGeo.rotateY(Math.PI/2);dGeo.rotateZ(-.25);
