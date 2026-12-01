@@ -299,15 +299,15 @@ button.pill:active{transform:scale(.94);transition-duration:.12s}
         <div class="bx"><div class="k">Current speaker</div><div class="v" id="tSpk">Floor open</div><div class="s2" id="tSpkS">Nobody transmitting</div></div>
         <div class="bx"><div class="qh"><div class="k">Queue</div><span class="chip" id="tChip" data-c="IDLE">IDLE</span></div><div class="v" id="tQ">—</div><div class="s2" id="tQw">Not in queue</div></div>
       </div>
-      <div class="bx">
+      <div class="bx" style="display:none">
         <div class="ivr"><div><div class="k">Identity Voice</div><div class="v" id="ivS">Off</div></div>
           <button class="sw" id="ivSw" role="switch" aria-checked="false" aria-label="Identity Voice"></button></div>
         <div class="pre" id="pre"><div>
           <button class="ch on" data-p="Operator">Operator</button><button class="ch" data-p="Council">Council</button><button class="ch" data-p="Cipher">Cipher</button><button class="ch" data-p="Echo">Echo</button>
         </div></div>
       </div>
-      <div class="acts"><button class="gb main" id="bFloor" data-m="idle">REQUEST FLOOR</button><button class="gb ghost" id="bLeave">LEAVE SEAT</button></div>
-      <button class="tx" id="txB" disabled aria-label="Hold to transmit"><span class="txl" id="txL">HOLD TO TRANSMIT</span><span class="wv" id="txW"></span><span class="txt" id="txT">0:00</span></button>
+      <div class="acts"><button class="gb main" id="bFloor" data-m="idle" hidden style="display:none">REQUEST FLOOR</button><button class="gb ghost" id="bLeave">LEAVE SEAT</button></div>
+      <button class="tx" id="txB" aria-label="Microphone"><span class="txl" id="txL">UNMUTE</span><span class="wv" id="txW"></span><span class="txt" id="txT">0:00</span></button>
       <div class="txh" id="txH">Request the floor to unlock transmission</div>
     </div></div></div>
   </div>
@@ -714,11 +714,12 @@ function ui(){
   if(floor==='queued'){chip='WAITING';q=idx>=0?'#'+(idx+1):'…';const e=queueEta[ME.id];w=idx<0?'Request sent':e!=null?'Est. wait ~'+fmt(e):'Waiting for the floor'}
   else if(floor==='approved'){chip='APPROVED';q='Granted';w=txOn?'You are live':(grant&&grant.expiresAt?'Expires in '+fmt((grant.expiresAt-nowS())/1000):'Floor is yours')}
   $('tChip').textContent=chip;$('tChip').dataset.c=chip;$('tQ').textContent=q;$('tQw').textContent=w;
+  const open_=HALL.session!=='COUNCIL';
   const f=$('bFloor');f.dataset.m=floor;f.textContent=floor==='idle'?'REQUEST FLOOR':floor==='queued'?'CANCEL REQUEST':'YIELD FLOOR';f.disabled=arch||off_;
-  txB.disabled=floor!=='approved'||arch||off_;txB.classList.toggle('rdy',floor==='approved'&&!txOn);txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
-  $('txL').textContent=txOn?'TRANSMITTING':'HOLD TO TRANSMIT';
+  txB.disabled=arch||off_;txB.classList.toggle('rdy',floor==='approved'&&!txOn);txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
+  $('txL').textContent=txOn?(open_?'MUTE':'DONE SPEAKING'):floor==='approved'?'GO LIVE':floor==='queued'?'WAITING · TAP TO CANCEL':(open_?'UNMUTE':'REQUEST TO SPEAK');
   if(txOn)$('txT').textContent=fmt((nowS()-txStart)/1000);
-  $('txH').textContent=off_?'Connection lost':arch?'Archive mode · playback only':txOn?'Release to stop':floor==='approved'?'Hold the button to speak':floor==='queued'?'Waiting for the floor…':'Request the floor to unlock transmission';
+  $('txH').textContent=off_?'Connection lost':txOn?'You are live · tap to '+(open_?'mute':'finish'):floor==='approved'?'Your turn · tap to go live':floor==='queued'?(open_?'Someone is speaking · you will go live next':'Hand raised · waiting for the chair'):(open_?'Tap to unmute and talk':'Tap to raise your hand');
   const r=$('tpR');r.className='tpR';
   if(off_){r.textContent='OFFLINE';r.classList.add('hot')}
   else if(txOn){r.textContent='● LIVE '+fmt((nowS()-txStart)/1000);r.classList.add('live')}
@@ -738,11 +739,12 @@ function startTx(){if(!seated||txOn||floor!=='approved'||HALL.session==='ARCHIVE
   txOn=true;txStart=nowS();emit('transmit:start',{seat:seatInfo(mySeat),voice:ivc?{preset}:null});renderSpk();statusRefresh();setX(true);ui();if(navigator.vibrate)navigator.vibrate(12)}
 function stopTx(){if(!txOn)return;const d=(nowS()-txStart)/1000;txOn=false;emit('transmit:stop',{duration:d});renderSpk();statusRefresh();ui()}
 $('bFloor').onclick=reqFloor;$('bLeave').onclick=()=>goOver();
-txB.addEventListener('pointerdown',e=>{e.preventDefault();try{txB.setPointerCapture(e.pointerId)}catch(_){}startTx()});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>txB.addEventListener(ev,stopTx));
-txB.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();startTx()}});
-txB.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')stopTx()});
-txB.addEventListener('contextmenu',e=>e.preventDefault());
+let wantLive=false;
+txB.addEventListener('click',()=>{if(!seated)return;
+  if(txOn){wantLive=false;reqFloor();return}
+  if(floor==='approved'){startTx();return}
+  if(floor==='queued'){wantLive=false;reqFloor();return}
+  wantLive=true;reqFloor()});
 addEventListener('blur',stopTx);
 $('ivSw').onclick=()=>{ivc=!ivc;$('ivSw').setAttribute('aria-checked',ivc);$('pre').classList.toggle('on',ivc);emit('voice:change',{enabled:ivc,preset});ui()};
 $('pre').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;preset=b.dataset.p;$('pre').querySelectorAll('.ch').forEach(c=>c.classList.toggle('on',c===b));emit('voice:change',{enabled:ivc,preset});ui()});
@@ -763,7 +765,7 @@ function goSeat(s){
 function sit(s,quiet){seatBusy=false;seated=true;mySeat=s;ME.seat=s.i;occ.set(s.i,ME);floor='idle';reqPending=false;grant=null;occSync();
   document.body.classList.add('seated');$('tpPos').textContent=posTxt(s);
   term.classList.add('on');setX(true);if(!quiet)notify('Member Joined','You · '+seatName(s)+'. Welcome to the chamber.');ui()}
-function unsit(silent){clearTimeout(seatTO);glowT=0;const was=seated||seatBusy,from=seatInfo(mySeat||sel);if(txOn)stopTx();
+function unsit(silent){wantLive=false;clearTimeout(seatTO);glowT=0;const was=seated||seatBusy,from=seatInfo(mySeat||sel);if(txOn)stopTx();
   const wasSeated=seated;floor='idle';reqPending=false;grant=null;seated=false;seatBusy=false;
   if(mySeat){occ.delete(mySeat.i);mySeat=null}ME.seat=null;
   term.classList.remove('on');term.dataset.x='0';document.body.classList.remove('seated');
@@ -796,9 +798,9 @@ function setQueue(list){
   if(queue.includes(ME.id)){reqPending=false;if(floor!=='approved'&&seated)floor='queued'}
   else if(floor==='queued'&&!reqPending)floor='idle';
   statusRefresh();ui()}
-function grantFloor(o){if(!seated)return;floor='approved';reqPending=false;grant={expiresAt:o&&o.expiresAt};notify('Transmission Granted','You have the floor. Hold to transmit.');setX(true);ui()}
-function revokeFloor(o){if(txOn)stopTx();const had=floor!=='idle';floor='idle';reqPending=false;grant=null;if(had&&!(o&&o.silent))notify('Floor Released',(o&&o.reason)||'Your turn has ended.');ui()}
-function floorDenied(reason){floor='idle';reqPending=false;notify('Request Declined',reason||'The floor request was not accepted.');ui()}
+function grantFloor(o){if(!seated)return;floor='approved';reqPending=false;grant={expiresAt:o&&o.expiresAt};setX(true);ui();if(wantLive){wantLive=false;startTx()}else notify('Your turn','Tap to go live.')}
+function revokeFloor(o){wantLive=false;if(txOn)stopTx();const had=floor!=='idle';floor='idle';reqPending=false;grant=null;if(had&&!(o&&o.silent))notify('Floor Released',(o&&o.reason)||'Your turn has ended.');ui()}
+function floorDenied(reason){wantLive=false;floor='idle';reqPending=false;notify('Request Declined',reason||'The floor request was not accepted.');ui()}
 function rejectSeat(reason){if(!(seated||seatBusy))return;unsit(true);goOver();notify('Seat Unavailable',reason||'That seat could not be taken.')}
 function restoreSeat(row,col){const s=col===undefined?seatAt(row):seatAt({row,col});if(!s||seated||seatBusy)return false;const o=occ.get(s.i);if(o&&o!==ME)return false;
   seatBusy=true;sel=s;hov=null;recolor();_goSeatRaw(s,()=>sit(s,true));return true}
@@ -890,7 +892,7 @@ const GH=window.GrandHall;if(!GH){console.error('GrandHall API missing');return}
 const HALL_API='https://grandhall.vssadam.workers.dev',HALL_WS=HALL_API.replace(/^http/,'ws')+'/ws',TK='gh_ticket';
 const $=id=>document.getElementById(id);
 const CODE_RE=/^VC\d{2}Q[1-4][0-9A-F]{4}\d{4}[0-9A-HJKMNP-TV-Z]{4}$/;
-const SES=['OPEN','COUNCIL','EMERGENCY','PRIVATE','ARCHIVE'];
+const SES=['OPEN','COUNCIL'];
 let ws=null,ticket=null,claims=null,retry=0,retryT=0,pingT=0,pingAt=0,refT=0,noRetry=false,everOpen=false,failOpen=0,admitted=false;
 let streaming=false,txWant=false,staff='',curProp=null,gotWelcome=false,lastSpeaker=null,ended=false;
 let S0={mode:'open',session:'OPEN',locked:false,ended:false,queue:[],grant:null,speaker:null,members:[],prop:null,hist:[]},meS={floor:'idle',vote:null,seat:null};
@@ -1120,8 +1122,6 @@ function agRender(){
   if(isM){
     const f=el('div','ags');f.appendChild(el('h3',0,'Session'));const r=el('div','agr');
     SES.forEach(k=>r.appendChild(agBtn(SESL[k],'session',{v:k},S0.session===k?'on':'')));f.appendChild(r);
-    f.appendChild(el('h3',0,'Floor · '+MODEL[S0.mode]));const r2=el('div','agr');
-    ['open','queue','moderated'].forEach(k=>r2.appendChild(agBtn(MODEL[k],'mode',{v:k},S0.mode===k?'on':'')));f.appendChild(r2);
     const r3=el('div','agr');r3.appendChild(agBtn(S0.locked?'Unlock meeting':'Lock meeting','lock',null,S0.locked?'on':''));
     if(S0.speaker)r3.appendChild(agBtn('Release floor','release',null,'red'));
     r3.appendChild(S0.ended?agBtn('Start new meeting','start',null):agBtn(endArm>Date.now()?'Tap again to end':'End meeting','end',null,'red'));f.appendChild(r3);
@@ -1150,7 +1150,7 @@ function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on
 $('bAg').onclick=()=>agToggle();$('agX').onclick=()=>agToggle(false);
 $('ag').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')agToggle(false)});
 $('ag').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
-  if(a==='session')send({t:'session',k:d.v});else if(a==='mode')send({t:'mode',mode:d.v});
+  if(a==='session'){send({t:'session',k:d.v});send({t:'mode',mode:d.v==='COUNCIL'?'moderated':'open'})}else if(a==='mode')send({t:'mode',mode:d.v});
   else if(a==='lock')send({t:'lock',on:!S0.locked});else if(a==='release')send({t:'release'});
   else if(a==='grant')send({t:'grant',id:d.id});else if(a==='mute')send({t:'mute',id:d.id,on:d.on==='1'});
   else if(a==='close')send({t:'close',pid:+d.id});else if(a==='start')send({t:'start'});
