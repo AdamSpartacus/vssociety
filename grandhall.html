@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>THE GRAND HALL</title>
 <style>
 :root{--bg:#050204;--panel:rgba(22,6,9,.82);--fg:#f2f2f5;--mute:#9a9cab;--acc:#e8e8ee;--seat:#a3121d;--line:rgba(255,70,70,.22);
@@ -116,15 +118,56 @@ body.seated #bot,body.seated #who,body.seated #bOver,body.seated #hint,body.seat
 #gBtn:disabled{opacity:.5}
 @media (max-height:520px){#dkWho{display:none}.gb,.tx{min-height:48px}#who{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ================= AGENDA PANEL (queue, modes, motions) ================= */
+#bAg{white-space:nowrap}
+#bAg.has::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rd);margin-left:8px;box-shadow:0 0 8px var(--rd)}
+#ag{position:fixed;z-index:11;right:calc(var(--sar) + var(--gap));top:calc(var(--sat) + var(--gap) + 54px);width:min(380px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));max-height:calc(100vh - var(--sat) - var(--sab) - 160px);max-height:calc(100dvh - var(--sat) - var(--sab) - 160px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px;padding:14px;display:none;-webkit-user-select:text;user-select:text}
+#ag.on{display:block}
+#ag input,#ag textarea{-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.agh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.agh b{flex:1;font-size:10.5px;letter-spacing:.2em;color:#ff9d97}
+.agh .rl{font-size:10px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.agx{border:0;background:rgba(255,255,255,.08);border-radius:50%;width:30px;height:30px;font-size:14px}
+.ags{border-top:1px solid rgba(255,255,255,.1);padding:11px 0 4px}
+.ags h3{margin:0 0 7px;font-size:10px;letter-spacing:.2em;color:var(--mute);font-weight:650;text-transform:uppercase}
+.ags p{margin:0 0 8px;color:var(--mute);font-size:12px;line-height:1.5}
+.agr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.agb{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:12px;padding:9px 13px;min-height:40px;font-size:11.5px;letter-spacing:.08em;font-weight:600}
+.agb.on{background:linear-gradient(#f4f4f8,#b9bac4);color:#1a0508;border-color:#fff}
+.agb.red{border-color:rgba(255,90,85,.55);background:linear-gradient(#2a0b10,#12060a)}
+.agb:disabled{opacity:.45}
+.agq{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0}
+.agq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agq i{font-style:normal;color:var(--mute);width:18px;font-size:11px}
+.agm{font-size:14px;font-weight:650;margin-bottom:4px;overflow-wrap:anywhere}
+.agd{font-size:12.5px;color:#d6d7e0;line-height:1.5;margin-bottom:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.agt{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08);margin:6px 0}
+.agt i{display:block;height:100%}
+.agt .y{background:#8de8b4}.agt .n{background:#ff4b45}.agt .a{background:#6a6c78}
+.agc{font-size:11.5px;color:var(--mute);margin-bottom:8px}
+#agForm input,#agForm textarea{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.45);color:var(--fg);font:13px system-ui,sans-serif;padding:10px 12px;margin-bottom:8px}
+#agForm textarea{min-height:70px;resize:vertical}
+.agh2{font-size:12px;color:var(--mute);padding:3px 0;overflow-wrap:anywhere}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Interactive 3D view of the Grand Hall"></canvas>
 <div id="msg" role="alert"></div>
 <div class="bar" id="top">
   <div class="pill" id="title">THE GRAND HALL<small id="sub">Gallery · all 100 seats</small></div>
+  <button class="pill btn" id="bAg" aria-expanded="false" aria-controls="ag">Agenda</button>
   <button class="pill btn" id="bOver">Overview</button>
 </div>
 <div id="who" class="glass" role="status" aria-live="polite"><i class="dot"></i><span class="wt" id="wTxt">Floor open</span><time id="wTime"></time></div>
 <div id="hint">Tap a seat to take it. Drag to look around, pinch to zoom.</div>
+<div id="ag" class="glass" role="dialog" aria-label="Agenda: speaker queue and motions">
+  <div class="agh"><b>THE AGENDA</b><span class="rl" id="agRole"></span><button class="agx" id="agX" aria-label="Close agenda">&#10005;</button></div>
+  <div id="agBody"></div>
+  <form id="agForm" class="ags hide" autocomplete="off" novalidate>
+    <h3>Put a motion to the hall</h3>
+    <input id="agT" maxlength="80" placeholder="Motion title" aria-label="Motion title">
+    <textarea id="agD" maxlength="300" placeholder="Details (optional)" aria-label="Motion details"></textarea>
+    <button class="agb red" type="submit">OPEN VOTE</button>
+  </form>
+</div>
 <div id="map"></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="toasts" aria-live="polite"></div>
@@ -406,6 +449,7 @@ function endTx(fromServer){if(!txOn)return;txOn=false;if(!fromServer)send({t:'pt
 function holdStart(){if(!seated||holding||txOn)return;ensureAC();
   if(!mic.ok){prepMic();notify('Microphone','Allow the microphone, then hold again.');return}
   if(speaker&&speaker.id!==ME.id){notify('Floor in use',speaker.name+' is speaking.');return}
+  const why=blockWhy();if(why){if(!inQ())send({t:'queue',on:true});notify(inQ()?'Waiting':'Hand raised',why);return}
   holding=true;txPend=true;if(!send({t:'ptt',on:true})){holding=false;txPend=false;notify('Offline','Reconnecting to the hall…')}}
 function holdEnd(){holding=false;if(txOn)endTx()}
 txB.addEventListener('pointerdown',e=>{e.preventDefault();try{txB.setPointerCapture(e.pointerId)}catch(_){}holdStart()});
@@ -451,16 +495,81 @@ function render(){
   const sp=speaker,me=!!sp&&sp.id===ME.id,t=sp?(me||txOn?'You are speaking':sp.name+' is speaking'):'Floor open',tm=sp?fmt((nowS()-sp.t0)/1000):'';
   $('wTxt').textContent=$('dkTxt').textContent=t;$('wTime').textContent=$('dkTime').textContent=tm;
   $('who').classList.toggle('live',!!sp);$('dkWho').classList.toggle('live',!!sp);
-  const busy=!!sp&&!me&&!txOn;txB.disabled=!seated||busy||!online();txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
-  $('txL').textContent=txOn?'TRANSMITTING':!online()?'RECONNECTING…':busy?'FLOOR IN USE':'HOLD TO TRANSMIT';
+  const busy=!!sp&&!me&&!txOn,blk=seated&&!sp&&!txOn&&!!blockWhy();txB.disabled=!seated||busy||!online();txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
+  $('txL').textContent=txOn?'TRANSMITTING':!online()?'RECONNECTING…':busy?'FLOOR IN USE':blk?(inQ()?'WAITING · #'+(queue.findIndex(q=>q.id===ME.id)+1):'RAISE HAND'):'HOLD TO TRANSMIT';
   $('bVoice').textContent='VOICE · '+PRE[preset].toUpperCase()}
 setInterval(render,500);
 // ---- connection to the hall ----
+
+// ---- agenda: meeting mode, speaker queue, motions and voting ----
+let hMode='open',queue=[],grant=null,prop=null,hist=[],meS={r:'',vote:null,own:false},gotState=false,pMode=null,pGrant=null,pProp=null,pStat=null;
+const MODEL={open:'Open floor',queue:'Queue',moderated:'Moderated'},
+  MODED={open:'First come, first heard. Hold to transmit when the floor is clear.',queue:'Raise your hand. The queue is served in order; you have 15 seconds to take your turn.',moderated:'Raise your hand. The chair chooses who speaks.'};
+const inQ=()=>queue.some(q=>q.id===ME.id);
+function blockWhy(){if(hMode==='moderated'&&grant!==ME.id)return 'The chair has not given you the floor.';
+  if(hMode==='queue'&&queue.length&&queue[0].id!==ME.id)return 'Wait for your turn in the queue.';return ''}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function agRender(){
+  const b=$('agBody');b.textContent='';const isM=meS.r==='m',canP=isM||meS.r==='p';
+  $('agRole').textContent=isM?'Chair':meS.r==='p'?'Proposer':'Member';
+  // floor
+  const f=el('div','ags');f.appendChild(el('h3',0,'Floor · '+MODEL[hMode]));f.appendChild(el('p',0,MODED[hMode]));
+  if(isM){const r=el('div','agr');['open','queue','moderated'].forEach(k=>{const c=el('button','agb'+(k===hMode?' on':''),MODEL[k]);c.dataset.act='mode';c.dataset.v=k;r.appendChild(c)});f.appendChild(r)}
+  if(hMode!=='open'){
+    if(grant){const g=queue.find(q=>q.id===grant),gm=grant===ME.id?'you':(g?g.name:'a member');f.appendChild(el('p',0,'Floor granted to '+gm+'.'))}
+    queue.forEach((q,i)=>{const row=el('div','agq');row.appendChild(el('i',0,String(i+1)));row.appendChild(el('span',0,q.id===ME.id?q.name+' (you)':q.name));
+      if(isM&&hMode==='moderated'){const g=el('button','agb','Give floor');g.dataset.act='grant';g.dataset.id=q.id;row.appendChild(g)}f.appendChild(row)});
+    if(!queue.length)f.appendChild(el('p',0,'No hands raised.'));
+    const r=el('div','agr');
+    if(seated){const h=el('button','agb'+(inQ()?' on':''),inQ()?'Lower hand':'Raise hand');h.dataset.act='hand';r.appendChild(h)}
+    else r.appendChild(el('p',0,'Take a seat to raise your hand.'));
+    f.appendChild(r)}
+  if(isM&&speaker){const r=el('div','agr'),x=el('button','agb red','Release floor');x.dataset.act='rel';r.appendChild(x);f.appendChild(r)}
+  b.appendChild(f);
+  // motion
+  const m=el('div','ags');m.appendChild(el('h3',0,'Motion'));
+  if(!prop)m.appendChild(el('p',0,'No motion before the hall.'));
+  else{m.appendChild(el('div','agm',prop.title));if(prop.body)m.appendChild(el('div','agd',prop.body));
+    const tot=prop.y+prop.n+prop.a,w=v=>tot?(v*100/tot).toFixed(1)+'%':'0%',t=el('div','agt');
+    ['y','n','a'].forEach(k=>{const s=el('i',k);s.style.width=w(prop[k]);t.appendChild(s)});m.appendChild(t);
+    m.appendChild(el('div','agc','Yes '+prop.y+' · No '+prop.n+' · Abstain '+prop.a+' · by '+prop.by+(prop.status==='closed'?' · '+String(prop.res).toUpperCase():'')));
+    if(prop.status==='open'){const r=el('div','agr');[['y','Yes'],['n','No'],['a','Abstain']].forEach(([k,l])=>{const c=el('button','agb'+(meS.vote===k?' on':''),l);c.dataset.act='vote';c.dataset.v=k;c.disabled=!!meS.vote||!online();r.appendChild(c)});
+      if(isM||meS.own){const c=el('button','agb red','Close vote');c.dataset.act='closeP';r.appendChild(c)}m.appendChild(r);
+      if(meS.vote)m.appendChild(el('p',0,'Your vote is recorded and cannot be changed. Ballots are secret.'))}}
+  b.appendChild(m);
+  if(hist.length){const h=el('div','ags');h.appendChild(el('h3',0,'Earlier motions'));
+    hist.slice().reverse().forEach(x=>h.appendChild(el('div','agh2',x.title+' — '+String(x.res||'closed').toUpperCase()+' ('+x.y+'/'+x.n+'/'+x.a+')')));b.appendChild(h)}
+  $('agForm').classList.toggle('hide',!(canP&&!(prop&&prop.status==='open')));
+  $('bAg').classList.toggle('has',!!prop&&prop.status==='open'&&!meS.vote)}
+function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);$('bAg').setAttribute('aria-expanded',on);if(on)agRender()}
+$('bAg').onclick=()=>agToggle();$('agX').onclick=()=>agToggle(false);
+$('ag').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')agToggle(false)});
+$('ag').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='mode')send({t:'mode',mode:b.dataset.v});
+  else if(a==='hand')send({t:'queue',on:!inQ()});
+  else if(a==='grant')send({t:'grant',id:b.dataset.id});
+  else if(a==='rel')send({t:'release'});
+  else if(a==='vote'&&prop)send({t:'vote',pid:prop.id,v:b.dataset.v});
+  else if(a==='closeP'&&prop)send({t:'close',pid:prop.id})});
+$('agForm').addEventListener('submit',e=>{e.preventDefault();const t=$('agT').value.trim();if(t.length<3){notify('Motion','Give the motion a title.');return}
+  if(send({t:'propose',title:t,body:$('agD').value.trim()})){$('agT').value='';$('agD').value=''}});
+function agState(d){
+  hMode=MODES_OK.includes(d.mode)?d.mode:'open';queue=Array.isArray(d.queue)?d.queue:[];grant=d.grant||null;prop=d.prop||null;hist=Array.isArray(d.hist)?d.hist:[];
+  meS=d.me||{r:'',vote:null,own:false};
+  if(gotState){
+    if(hMode!==pMode)notify('Meeting mode',MODEL[hMode]+'. '+MODED[hMode]);
+    if(grant===ME.id&&pGrant!==ME.id)notify('You have the floor','The chair has given you the floor. Hold to transmit.');
+    if(prop&&prop.status==='open'&&(pProp!==prop.id))notify('New motion',prop.title);
+    if(prop&&prop.status==='closed'&&pProp===prop.id&&pStat==='open')notify('Vote closed',prop.title+' — '+String(prop.res).toUpperCase());
+  }
+  gotState=true;pMode=hMode;pGrant=grant;pProp=prop?prop.id:null;pStat=prop?prop.status:null;
+  agRender()}
+const MODES_OK=['open','queue','moderated'];
 function onState(d){
   skew=d.now-Date.now();let me=null;
   occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});
   d.members.forEach(m=>{if(m.id===ME.id){me=m;return}if(m.seat!=null)occ.set(m.seat,m)});
-  speaker=d.speaker||null;
+  speaker=d.speaker||null;agState(d);
   if(seated&&mySeat&&(!me||me.seat!==mySeat.i))send({t:'sit',seat:mySeat.i});
   if(speaker&&speaker.id===ME.id&&!txOn&&!txPend)send({t:'ptt',on:false});
   occSync();render()}
@@ -474,7 +583,7 @@ function connect(){
     let d;try{d=JSON.parse(e.data)}catch(_){return}
     if(d.t==='state')onState(d);
     else if(d.t==='ok'){txPend=false;if(holding)beginTx();else send({t:'ptt',on:false})}
-    else if(d.t==='busy'){txPend=false;holding=false;notify('Floor in use',(speaker?speaker.name:'Another member')+' is speaking.');render()}
+    else if(d.t==='busy'){txPend=false;holding=false;notify('Floor in use',d.msg||((speaker?speaker.name:'Another member')+' is speaking.'));render()}
     else if(d.t==='stop'){holding=false;endTx(true);notify('Floor released',d.msg||'')}
     else if(d.t==='err'){if(d.code==='seat')rejectSeat(d.msg);else if(d.code==='replaced'){noRetry=true;leaveHall(d.msg)}else notify('Notice',d.msg||'')}};
   sock.onclose=ev=>{if(ws!==sock)return;clearInterval(pingT);txPend=false;if(txOn){txOn=false}holding=false;
@@ -483,7 +592,7 @@ function connect(){
     render();retryT=setTimeout(connect,Math.min(8000,700*Math.pow(2,retry++)))}}
 function leaveHall(msg){noRetry=true;clearTimeout(retryT);clearInterval(pingT);const s=ws;ws=null;try{s&&s.close()}catch(e){}
   admitted=false;ticket=null;wasOn=false;try{sessionStorage.removeItem(TK)}catch(e){}
-  if(seated||seatBusy){unsit(true);goOver()}speaker=null;occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});occSync();render();
+  if(seated||seatBusy){unsit(true);goOver()}speaker=null;hMode='open';queue=[];grant=null;prop=null;hist=[];meS={r:'',vote:null,own:false};gotState=false;agToggle(false);occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});occSync();render();
   $('gate').classList.remove('off');$('gErr').textContent=msg||'';$('gBtn').disabled=false}
 function admit(t,silent){
   let p;try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch(e){return false}
