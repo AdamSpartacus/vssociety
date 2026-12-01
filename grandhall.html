@@ -671,7 +671,7 @@ const seatLight=new THREE.PointLight(0xff3040,0,900,2);scene.add(seatLight);
 const curSpeaker=()=>speaker||(txOn?{id:ME.id,name:ME.name,role:ME.role,startedAt:txStart,isMe:true}:null);
 const spkSecs=()=>{const c=curSpeaker();return c?(nowS()-c.startedAt)/1000:0};
 // ---- tags, seat map and recolour ----
-const dispStatus=m=>m.status==='OFFLINE'?'OFFLINE':(speaker&&speaker.id===m.id)?'TRANSMITTING':queue.includes(m.id)?'WAITING':m.status==='MUTED'?'MUTED':'ONLINE';
+const dispStatus=m=>m.status==='OFFLINE'?'OFFLINE':((speaker&&speaker.id===m.id)||liveIds.has(m.id))?'TRANSMITTING':queue.includes(m.id)?'WAITING':m.status==='MUTED'?'MUTED':'ONLINE';
 const tagUp=(el,m)=>{const st=dispStatus(m);el.dataset.s=st;el.style.setProperty('--c',SC[st]);el.lastChild.textContent=st};
 function occSync(){
   mp.querySelectorAll('.s').forEach(b=>{const s=S.find(x=>x.row==b.dataset.r&&x.col==b.dataset.c),o=s&&occ.get(s.i);b.classList.toggle('occ',!!o&&o!==ME)});
@@ -708,8 +708,9 @@ function ui(){
   if(!seated)return;
   const arch=HALL.session==='ARCHIVE',idx=queue.indexOf(ME.id),c=curSpeaker(),sec=spkSecs(),off_=!online();
   $('tMeet').textContent=HALL.meetingStart?fmtH((nowS()-HALL.meetingStart)/1000):'—';
-  $('tSpk').textContent=c?(c.isMe?'You':c.name):'Floor open';
-  $('tSpkS').textContent=c?(c.isMe?'Transmitting':c.role+' · '+fmt(sec)):'Nobody transmitting';
+  const nLive=liveIds.size+(txOn&&!liveIds.has(ME.id)?1:0);
+  $('tSpk').textContent=nLive>1?nLive+' talking':c?(c.isMe?'You':c.name):(HALL.session==='COUNCIL'?'Floor open':'Quiet');
+  $('tSpkS').textContent=nLive>1?'Open call':c?(c.isMe?'Live':c.role+' · '+fmt(sec)):'Nobody talking';
   let chip='IDLE',q='—',w='Not in queue';
   if(floor==='queued'){chip='WAITING';q=idx>=0?'#'+(idx+1):'…';const e=queueEta[ME.id];w=idx<0?'Request sent':e!=null?'Est. wait ~'+fmt(e):'Waiting for the floor'}
   else if(floor==='approved'){chip='APPROVED';q='Granted';w=txOn?'You are live':(grant&&grant.expiresAt?'Expires in '+fmt((grant.expiresAt-nowS())/1000):'Floor is yours')}
@@ -741,6 +742,7 @@ function stopTx(){if(!txOn)return;const d=(nowS()-txStart)/1000;txOn=false;emit(
 $('bFloor').onclick=reqFloor;$('bLeave').onclick=()=>goOver();
 let wantLive=false;
 txB.addEventListener('click',()=>{if(!seated)return;
+  if(HALL.session!=='COUNCIL'){if(txOn){stopTx();floor='idle';ui()}else{floor='approved';startTx()}return}
   if(txOn){wantLive=false;reqFloor();return}
   if(floor==='approved'){startTx();return}
   if(floor==='queued'){wantLive=false;reqFloor();return}
@@ -790,7 +792,9 @@ function removeMember(id,silent){const m=members.get(id);if(!m)return;if(m.seat!
   if(speaker&&speaker.id===id)setSpeaker(null);occSync();if(!silent&&m.seat!=null)notify('Member Left',m.name+' left the chamber')}
 function setMemberStatus(id,status){const m=members.get(id);if(!m||!SC[status])return;m.status=status;statusRefresh()}
 // ---- floor / queue / speaker (server -> UI) ----
-function setSpeaker(d){
+let liveIds=new Set();
+function setSpeaker(d,all){
+  liveIds=new Set((all||(d?[d]:[])).map(x=>x.id));
   if(!d){speaker=null}else{const m=members.get(d.id)||{};speaker={id:d.id,name:d.name||m.name||'Member',role:d.role||m.role||'Member',startedAt:d.startedAt||nowS(),isMe:d.id===ME.id}}
   statusRefresh();renderSpk();ui()}
 function setQueue(list){
@@ -860,7 +864,7 @@ function init(c){c=c||{};
   if(c.connection)setConnection(c.connection);
   if(c.members)setMembers(c.members);
   if(c.queue)setQueue(c.queue);
-  if(c.speaker!==undefined)setSpeaker(c.speaker);
+  if(c.speaker!==undefined)setSpeaker(c.speaker,c.speakers);
   if(c.proposal)openProposal(Object.assign({silent:true},c.proposal));
   if(c.seat!=null){if(typeof c.seat==='number')restoreSeat(c.seat);else restoreSeat(c.seat.row,c.seat.col)}}
 function setConnection(o){o=o||{};if(o.state)HALL.conn.state=o.state;if(o.ping!==undefined)HALL.conn.ping=o.ping;applyConn();ui();renderProp()}
@@ -904,21 +908,27 @@ const parseTicket=t=>{try{const p=b64j(String(t).split('.')[1]);if(!p||!p.sub||t
 const roleLabel=r=>r==='m'?'Chair':r==='p'?'Proposer':'Member';
 
 // ---------------- audio ----------------
-let AC=null,nextT=0;
+let AC=null;
 const CAN_ENC=typeof AudioEncoder!=='undefined'&&typeof AudioData!=='undefined',CAN_DEC=typeof AudioDecoder!=='undefined'&&typeof EncodedAudioChunk!=='undefined';
 function ensureAC(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C({latencyHint:'interactive',sampleRate:48000})}catch(e){AC=new C({latencyHint:'interactive'})}}
   if(AC.state==='suspended')AC.resume();return AC}
 addEventListener('pointerdown',ensureAC,true);
-function schedule(f,rate){const c=AC;if(!c||c.state!=='running'||!f.length)return;const b=c.createBuffer(1,f.length,rate);b.copyToChannel(f,0);
-  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(nextT<c.currentTime+.02)nextT=c.currentTime+.14;s.start(nextT);nextT+=b.duration}
-function playPcm(u8){const n=u8.length&~1;if(n<2)return;const i16=new Int16Array(u8.buffer.slice(u8.byteOffset,u8.byteOffset+n)),f=new Float32Array(i16.length);for(let i=0;i<i16.length;i++)f[i]=i16[i]/32768;schedule(f,16000)}
-let dec=null,dts=0,warnedDec=false;
-function playOpus(u8){if(!CAN_DEC){if(!warnedDec){warnedDec=true;GH.notify('Cannot play voice','This browser cannot decode the hall audio. Update your browser to hear speakers.')}return}
-  try{if(!dec){dec=new AudioDecoder({output:ad=>{try{const f=new Float32Array(ad.numberOfFrames);ad.copyTo(f,{planeIndex:0,format:'f32-planar'});schedule(f,ad.sampleRate)}catch(e){}finally{ad.close()}},error:()=>{dec=null}});dec.configure({codec:'opus',sampleRate:48000,numberOfChannels:1})}
-    dec.decode(new EncodedAudioChunk({type:'key',timestamp:dts,data:u8}));dts+=20000}catch(e){dec=null}}
-function onAudio(buf){if(!(buf instanceof ArrayBuffer)||buf.byteLength<4)return;const u=new Uint8Array(buf);if(u[0]!==1)return;let o=1;
-  while(o+2<=u.length){const n=(u[o]<<8)|u[o+1];o+=2;if(n<2||o+n>u.length)break;const codec=u[o],p=u.subarray(o+1,o+n);o+=n;if(codec===1)playOpus(p);else if(codec===0)playPcm(p)}}
-function resetPlayback(){nextT=0;if(dec){try{dec.close()}catch(e){}dec=null}dts=0}
+const rx=new Map();
+function rxOf(id){let r=rx.get(id);if(!r){r={dec:null,dts:0,nextT:0};rx.set(id,r)}return r}
+function rxDrop(id){const r=rx.get(id);if(!r)return;if(r.dec){try{r.dec.close()}catch(e){}}rx.delete(id)}
+function schedule(f,rate,r){const c=AC;if(!c||c.state!=='running'||!f.length)return;const b=c.createBuffer(1,f.length,rate);b.copyToChannel(f,0);
+  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(r.nextT<c.currentTime+.02)r.nextT=c.currentTime+.14;s.start(r.nextT);r.nextT+=b.duration}
+function playPcm(u8,r){const n=u8.length&~1;if(n<2)return;const i16=new Int16Array(u8.buffer.slice(u8.byteOffset,u8.byteOffset+n)),f=new Float32Array(i16.length);for(let i=0;i<i16.length;i++)f[i]=i16[i]/32768;schedule(f,16000,r)}
+let warnedDec=false;
+function playOpus(u8,r){if(!CAN_DEC){if(!warnedDec){warnedDec=true;GH.notify('Cannot play voice','This browser cannot decode the hall audio. Update your browser to hear speakers.')}return}
+  try{if(!r.dec){r.dec=new AudioDecoder({output:ad=>{try{const f=new Float32Array(ad.numberOfFrames);ad.copyTo(f,{planeIndex:0,format:'f32-planar'});schedule(f,ad.sampleRate,r)}catch(e){}finally{ad.close()}},error:()=>{r.dec=null}});r.dec.configure({codec:'opus',sampleRate:48000,numberOfChannels:1})}
+    r.dec.decode(new EncodedAudioChunk({type:'key',timestamp:r.dts,data:u8}));r.dts+=20000}catch(e){r.dec=null}}
+function onAudio(buf){if(!(buf instanceof ArrayBuffer)||buf.byteLength<4)return;const u=new Uint8Array(buf);let o,r;
+  if(u[0]===2&&u.length>14){let id='';for(let i=1;i<13;i++)id+=(u[i]<16?'0':'')+u[i].toString(16);r=rxOf(id);o=13}
+  else if(u[0]===1){r=rxOf('x');o=1}else return;
+  while(o+2<=u.length){const n=(u[o]<<8)|u[o+1];o+=2;if(n<2||o+n>u.length)break;const codec=u[o],p=u.subarray(o+1,o+n);o+=n;if(codec===1)playOpus(p,r);else if(codec===0)playPcm(p,r)}}
+function resetPlayback(){for(const id of [...rx.keys()])rxDrop(id)}
+function prunePlayback(ids){for(const id of [...rx.keys()])if(!ids.has(id))rxDrop(id)}
 const WK=`class P extends AudioWorkletProcessor{constructor(){super();this.r=1;this.g=0;this.m=0;this.W=Math.round(sampleRate*.05);this.b=new Float32Array(this.W*2+8);this.w=0;this.p=0;this.t=0;this.s=0;this.c=0;this.d=0;this.o=new Int16Array(640);this.k=0;this.f=new Float32Array(960);this.j=0;this.port.onmessage=e=>{this.r=e.data.r;this.g=e.data.g;this.m=e.data.m|0}}
 rd(d){const n=this.b.length;let x=this.w-d;while(x<0)x+=n;const i=Math.floor(x),f=x-i;return this.b[i%n]*(1-f)+this.b[(i+1)%n]*f}
 process(I){const x=I[0]&&I[0][0];if(!x)return true;const n=this.b.length,W=this.W,st=sampleRate/16000;
@@ -994,9 +1004,9 @@ function onState(d,first){
   GH.setLocked(!!d.locked);
   applyMembers(S0.members,first);
   GH.setQueue(S0.queue);
-  const sp=d.speaker,spId=sp?sp.id:null;
-  if(spId!==lastSpeaker){resetPlayback();lastSpeaker=spId}
-  GH.setSpeaker(sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null);
+  const sp=d.speaker,all=(d.speakers||(sp?[sp]:[])).map(x=>({id:x.id,name:x.name,role:x.role,startedAt:x.startedAt}));
+  prunePlayback(new Set(all.map(x=>x.id)));
+  GH.setSpeaker(sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null,all);
   applyProp(d.prop,first);
   agRender()}
 function onMe(m){
@@ -1017,7 +1027,7 @@ function onWelcome(w){
   const open=s.prop&&s.prop.status==='open'?Object.assign({silent:true,label:'#'+s.prop.id,myVote:my.vote||null},s.prop):null;
   if(open)curProp={id:s.prop.id,status:'open'};
   GH.init({me:{id:claims.sub,name:claims.name,role:roleLabel(claims.role)},serverTime:w.serverTime,meetingStart:s.meetingStart,locked:!!s.locked,session:SES.includes(s.session)?s.session:'OPEN',
-    connection:{state:'connected',ping:null},members:S0.members,queue:S0.queue,speaker:sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null,proposal:open,seat:my.seat!=null?my.seat:undefined});
+    connection:{state:'connected',ping:null},members:S0.members,queue:S0.queue,speaker:sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null,speakers:(s.speakers||(sp?[sp]:[])),proposal:open,seat:my.seat!=null?my.seat:undefined});
   if(my.floor==='approved')GH.grantFloor({expiresAt:my.grantExp});
   // the page thinks it holds a seat but the server released it (grace period ran out): try to take it back
   const st=GH.state;if(st.seat&&my.seat==null&&st.seat.index!=null)send({t:'sit',seat:st.seat.index});
