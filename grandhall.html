@@ -998,7 +998,7 @@ function applyMembers(list,first){
     prevM.forEach((m,id)=>{if(!cur.has(id))GH.removeMember(id)})}
   prevM.clear();cur.forEach((m,id)=>prevM.set(id,{seat:m.seat,status:m.status,name:m.name,role:m.role}))}
 function applyProp(p,first){
-  if(!p||p.status==='open'&&!p){return}
+  if(!p){if(curProp)dropProp();return}
   if(p.status==='open'){
     if(!curProp||curProp.id!==p.id||curProp.status!=='open'){curProp={id:p.id,status:'open'};GH.openProposal({id:p.id,label:'#'+p.id,title:p.title,description:p.description,startsAt:p.startsAt,endsAt:p.endsAt,showLive:p.showLive,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,eligible:p.eligible,myVote:null,silent:first})}
     else GH.updateVotes({id:p.id,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,eligible:p.eligible})}
