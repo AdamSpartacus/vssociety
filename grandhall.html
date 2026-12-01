@@ -60,51 +60,164 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   .s{max-height:26px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* ================= GRAND HALL LAYER ================= */
-:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.45,.64,1);--rd:#ff4b45;--ok:#8de8b4}
-.pill{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s var(--spring),border-color .3s,box-shadow .3s}
-button.pill:active{transform:scale(.95)}
-.glass{position:relative;background:linear-gradient(155deg,rgba(58,12,18,.55),rgba(10,4,6,.84) 55%,rgba(26,6,10,.7));backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,90,90,.24);box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 38px rgba(255,30,30,.1),inset 0 1px 0 rgba(255,255,255,.1)}
+/* ================= MEETING CHAMBER LAYER ================= */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.45,.64,1);--rd:#ff4b45}
+/* modernised navigation: better blur, softer shadows, hover + touch feedback */
+.pill{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .4s var(--spring),background .3s,border-color .3s,box-shadow .35s var(--ease),color .3s}
+button.pill:active{transform:scale(.94);transition-duration:.12s}
+@media (hover:hover){button.pill:hover{transform:translateY(-2px);border-color:rgba(255,90,90,.5);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 22px rgba(255,40,40,.2),inset 0 1px 0 rgba(255,255,255,.12)}button.pill.on:hover{border-color:#fff}}
+/* shared glass */
+.glass{position:relative;background:linear-gradient(155deg,rgba(58,12,18,.5),rgba(10,4,6,.78) 55%,rgba(26,6,10,.64));backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,90,90,.24);box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,40,40,.1),0 0 38px rgba(255,30,30,.1),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 30px rgba(255,40,40,.05)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.1),transparent 26%,transparent 74%,rgba(255,60,60,.09))}
+.k{font-size:9.5px;letter-spacing:.17em;color:var(--mute);text-transform:uppercase;font-weight:600}
 @keyframes brt{0%,100%{opacity:1}50%{opacity:.35}}
-.s.occ{background:#3a070d;opacity:.45}
-/* who is speaking (gallery) */
-#who{position:fixed;left:calc(var(--sal) + var(--gap));top:calc(var(--sat) + var(--gap) + 54px);z-index:6;display:flex;align-items:center;gap:9px;padding:8px 15px 8px 12px;border-radius:99px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;max-width:calc(100vw - var(--sal) - var(--sar) - var(--gap)*2)}
-.dot{width:8px;height:8px;border-radius:50%;background:#6a6c78;flex:none;transition:background .3s,box-shadow .3s}
-.live>.dot{background:var(--rd);box-shadow:0 0 12px var(--rd);animation:brt .9s infinite}
-.wt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-time{font-variant-numeric:tabular-nums;color:var(--mute)}
-/* names above occupied chairs */
+/* member status tags floating above occupied chairs */
 #tags{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.15em;font-weight:600;white-space:nowrap;opacity:0;will-change:transform,opacity;text-transform:uppercase}
-.tg i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok);flex:none}
+.tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.15em;font-weight:600;white-space:nowrap;opacity:0;will-change:transform,opacity;--c:#8de8b4}
+.tg i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
 .tg span{max-width:0;opacity:0;overflow:hidden;color:#eceef5;text-shadow:0 1px 6px #000;transition:max-width .45s var(--ease),opacity .45s}
-.tg.t span{max-width:110px;opacity:.9}
-.tg.sp i{background:var(--rd);box-shadow:0 0 10px var(--rd);animation:brt .8s infinite}
-/* notices */
-#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat) + var(--gap) + 100px);width:min(340px,calc(100vw - var(--gap)*2));display:flex;flex-direction:column;gap:8px;z-index:12;pointer-events:none}
-.toast{border-radius:16px;padding:10px 15px;animation:tin .6s var(--spring) both}
+.tg.t span{max-width:96px;opacity:.88}
+.tg[data-s=TRANSMITTING] i{animation:brt .8s infinite}
+/* session indicator */
+#ses{position:fixed;left:calc(var(--sal) + var(--gap));top:calc(var(--sat) + var(--gap) + 54px);z-index:6;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:99px;font-size:10px;letter-spacing:.2em;font-weight:600;--c:#e8e8ee;color:#eceef5;border-color:color-mix(in srgb,var(--c) 38%,transparent);box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 22px color-mix(in srgb,var(--c) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .6s,box-shadow .6s}
+#ses i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:brt 2.6s infinite;transition:background .6s}
+#ses[data-k=EMERGENCY] i{animation-duration:.9s}
+/* current speaker card */
+#spk{position:fixed;right:calc(var(--sar) + var(--gap));top:calc(var(--sat) + var(--gap) + 54px);z-index:6;width:min(236px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));border-radius:22px;padding:12px 14px;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.94);transform-origin:top right;pointer-events:none;transition:opacity .45s var(--ease),transform .6s var(--spring),visibility 0s .6s}
+#spk.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#spk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+#spk.on::after{animation:halo 1.8s ease-out infinite}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(255,60,55,.4);opacity:1}100%{box-shadow:0 0 0 18px rgba(255,60,55,0);opacity:1}}
+.sr1{display:flex;align-items:center;gap:9px;min-width:0}
+.pls{position:relative;width:9px;height:9px;border-radius:50%;background:var(--rd);box-shadow:0 0 12px var(--rd);flex:none}
+.pls::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--rd);animation:ping 1.5s ease-out infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+#sName{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr2{margin-top:5px;display:flex;gap:6px;align-items:center;color:var(--mute);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.sr2 b{color:#ff8e88;font-weight:600}
+.sr3{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sr3 time{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
+/* waveform bars (shared) */
+.wv{display:flex;align-items:center;gap:2px;height:20px}
+.wv i{display:block;width:2.5px;height:100%;border-radius:2px;background:linear-gradient(#ff8a80,#ff3b3b);transform:scaleY(.2);animation:wv 1s ease-in-out infinite;animation-delay:calc(var(--i)*-.083s);animation-play-state:paused}
+#spk.on .wv i,.tx.live .wv i{animation-play-state:running}
+@keyframes wv{0%,100%{transform:scaleY(.18)}30%{transform:scaleY(1)}60%{transform:scaleY(.42)}80%{transform:scaleY(.78)}}
+/* notifications */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat) + var(--gap) + 100px);width:min(360px,calc(100vw - var(--gap)*2));display:flex;flex-direction:column;gap:8px;z-index:12;pointer-events:none}
+.toast{border-radius:18px;padding:11px 15px;display:flex;gap:12px;align-items:center;animation:tin .65s var(--spring) both}
 .toast.out{animation:tout .45s ease forwards}
+.toast .td{width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 12px var(--rd);flex:none}
 .toast b{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ff9d97;font-weight:650}
-.toast span{display:block;font-size:13px;margin-top:2px}
-@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:1;transform:none}}
+.toast span{display:block;font-size:13px;margin-top:2px;color:var(--fg)}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes tout{to{opacity:0;transform:translateY(-8px) scale(.96)}}
-/* taskbar: only while seated */
-#dock{position:fixed;left:50%;bottom:calc(var(--sab) + var(--gap));width:min(560px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));transform:translate(-50%,30px) scale(.96);opacity:0;visibility:hidden;border-radius:26px;padding:12px;z-index:7;display:grid;gap:10px;touch-action:manipulation;transition:opacity .5s var(--ease),transform .7s var(--spring),visibility 0s .7s}
-body.seated #dock{opacity:1;visibility:visible;transform:translateX(-50%);transition-delay:0s}
-body.seated #bot,body.seated #who,body.seated #bOver,body.seated #hint,body.seated #map{display:none!important}
-#dkWho{display:flex;align-items:center;gap:9px;min-height:20px;padding:0 4px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:600}
-#dkWho time{margin-left:auto}
-#vp{display:none;gap:6px;flex-wrap:wrap}#vp.on{display:flex}
-.ch{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:99px;padding:8px 14px;font-size:12px;letter-spacing:.05em;transition:all .3s var(--ease)}
+/* member terminal */
+#tw{position:fixed;left:0;right:0;bottom:calc(var(--sab) + var(--gap) + 54px);display:flex;justify-content:center;padding:0 var(--gap);z-index:6;pointer-events:none}
+#term{width:min(316px,calc(100vw - var(--gap)*2));border-radius:26px;overflow:hidden;pointer-events:auto;opacity:0;visibility:hidden;transform:translateY(30px) scale(.93);transition:opacity .5s var(--ease),transform .75s var(--spring),width .6s var(--ease),border-radius .5s,box-shadow .5s,visibility 0s .75s;touch-action:manipulation}
+#term.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#term[data-x="1"]{width:min(406px,calc(100vw - var(--gap)*2));border-radius:28px}
+#map.open ~ #tw #term{opacity:0;pointer-events:none;transform:translateY(16px) scale(.97)}
+.tp{display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:50px;cursor:pointer;position:relative}
+.cdot{width:8px;height:8px;border-radius:50%;background:#6ff0a8;box-shadow:0 0 12px #6ff0a8;flex:none;animation:brt 3s infinite}
+.tpP{font-size:11px;letter-spacing:.16em;font-weight:650;white-space:nowrap}
+.tpR{margin-left:auto;font-size:11px;letter-spacing:.12em;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .3s}
+.tpR.hot{color:#ff8e88}.tpR.live{color:#fff}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg) translateY(-2px);transition:transform .5s var(--ease);flex:none}
+#term[data-x="1"] .chev{transform:rotate(225deg) translate(-2px,-1px)}
+.tb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+#term[data-x="1"] .tb{grid-template-rows:1fr}
+.tin{min-height:0;overflow:hidden}
+#term[data-x="1"] .tin{overflow-y:auto;max-height:calc(100vh - 210px)}
+.tinp{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .6s var(--ease)}
+#term[data-x="1"] .tinp{opacity:1;transform:none;transition-delay:.12s}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bx{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.075);border-radius:16px;padding:10px 12px;min-width:0}
+.bx .v{font-size:15px;font-weight:650;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bx .s2{font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;font-size:9px;letter-spacing:.16em;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.16);color:var(--mute);transition:all .4s}
+.chip[data-c=WAITING]{color:#ffc15a;border-color:rgba(255,193,90,.5);background:rgba(255,193,90,.08)}
+.chip[data-c=APPROVED]{color:#8de8b4;border-color:rgba(141,232,180,.55);background:rgba(141,232,180,.1)}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.conn{display:flex;align-items:center;gap:10px}
+.sig{display:flex;gap:2px;align-items:flex-end;height:12px}.sig i{width:3px;background:#6ff0a8;border-radius:1px;opacity:.9}.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:7px}.sig i:nth-child(3){height:10px}.sig i:nth-child(4){height:12px}
+.ivr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ivr .v{font-size:14px;font-weight:600}
+.sw{flex:none;width:48px;height:29px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);position:relative;padding:0;transition:background .4s,border-color .4s,box-shadow .4s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:linear-gradient(#fff,#bfc0cb);box-shadow:0 2px 6px rgba(0,0,0,.5);transition:transform .45s var(--spring)}
+.sw[aria-checked=true]{background:linear-gradient(#ff4b45,#a3121d);border-color:rgba(255,140,130,.8);box-shadow:0 0 18px rgba(255,50,45,.45)}
+.sw[aria-checked=true]::after{transform:translateX(19px)}
+.pre{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.pre.on{grid-template-rows:1fr}
+.pre>div{min-height:0;overflow:hidden;display:flex;gap:6px;flex-wrap:wrap}
+.pre.on>div{padding-top:10px}
+.ch{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:99px;padding:7px 13px;font-size:12px;letter-spacing:.05em;transition:all .35s var(--ease)}
+.ch:active{transform:scale(.94)}
 .ch.on{background:linear-gradient(#f4f4f8,#b9bac4);color:#1a0508;border-color:#fff;font-weight:650}
-#dkRow{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
-.gb{min-height:60px;border-radius:17px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:10.5px;letter-spacing:.14em;font-weight:650;padding:0 14px;transition:transform .3s var(--spring),background .3s,border-color .3s}
+.acts{display:grid;grid-template-columns:1fr auto;gap:8px}
+.gb{min-height:46px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:11.5px;letter-spacing:.16em;font-weight:650;padding:0 16px;transition:transform .3s var(--spring),background .3s,border-color .3s,opacity .3s}
 .gb:active{transform:scale(.96)}
+.gb.main{border-color:rgba(255,90,90,.45);background:linear-gradient(rgba(255,60,55,.2),rgba(255,60,55,.08))}
+.gb.main[data-m=queued]{border-color:rgba(255,193,90,.5);background:rgba(255,193,90,.1)}
+.gb.main[data-m=approved]{border-color:rgba(141,232,180,.5);background:rgba(141,232,180,.1)}
+.gb:disabled{opacity:.4}
 .gb.ghost{color:var(--mute)}
-.tx{position:relative;min-height:60px;border-radius:17px;border:1px solid rgba(255,90,85,.55);background:linear-gradient(#2a0b10,#12060a);font-weight:700;letter-spacing:.2em;font-size:12.5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .3s var(--spring),box-shadow .4s,background .4s,border-color .4s,opacity .4s;box-shadow:0 0 22px rgba(255,40,40,.2),inset 0 0 16px rgba(255,40,40,.1)}
-.tx:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;border-color:rgba(255,255,255,.14)}
-.tx.live{background:linear-gradient(#ff4b45,#a3121d);border-color:#ffb3ad;box-shadow:0 0 0 1px #ff8a80,0 0 40px rgba(255,50,50,.7);transform:scale(.985)}
-/* admission terminal */
+.tx{position:relative;height:78px;width:100%;border-radius:23px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(#2a0b10,#12060a);font-weight:700;letter-spacing:.22em;font-size:13px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .35s var(--spring),box-shadow .4s,background .4s,border-color .4s,opacity .4s}
+.tx:disabled{opacity:.42;cursor:not-allowed}
+.tx.rdy{border-color:rgba(255,90,85,.7);box-shadow:0 0 26px rgba(255,40,40,.28),inset 0 0 20px rgba(255,40,40,.12)}
+.tx.live{background:linear-gradient(#ff4b45,#a3121d);border-color:#ffb3ad;box-shadow:0 0 0 1px #ff8a80,0 0 42px rgba(255,50,50,.7);transform:scale(.985);animation:txp 1.3s ease-in-out infinite}
+@keyframes txp{50%{box-shadow:0 0 0 1px #ff8a80,0 0 64px rgba(255,60,55,.9)}}
+.tx .txl{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;transition:transform .45s var(--ease)}
+.tx.live .txl{transform:translateY(-190%)}
+.tx .wv{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);opacity:0;transition:opacity .35s}
+.tx.live .wv{opacity:1}
+.tx .txt{position:absolute;right:16px;bottom:11px;font-size:11px;letter-spacing:.08em;opacity:0;font-variant-numeric:tabular-nums}
+.tx.live .txt{opacity:.95}
+.txh{text-align:center;font-size:11px;color:var(--mute);min-height:14px;margin-top:-2px}
+/* proposals + live voting */
+#dim{position:fixed;inset:0;z-index:13;background:radial-gradient(ellipse at 50% 0,rgba(40,0,6,.5),rgba(0,0,0,.62));opacity:0;pointer-events:none;transition:opacity .7s var(--ease)}
+#dim.on{opacity:1}
+#pw{position:fixed;left:0;right:0;top:calc(var(--sat) + var(--gap));display:flex;justify-content:center;padding:0 var(--gap);z-index:14;pointer-events:none}
+#prop{width:min(560px,100%);border-radius:28px;padding:18px 18px 16px;opacity:0;visibility:hidden;transform:translateY(-120%) scale(.96);transition:opacity .5s var(--ease),transform .85s var(--spring),visibility 0s .85s;max-height:calc(100vh - var(--sat) - var(--sab) - var(--gap)*2);overflow:auto;pointer-events:auto}
+#prop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:10px;letter-spacing:.2em;color:#ff9d97;font-weight:650}
+.cd{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.cd i{width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 10px var(--rd);animation:brt 1s infinite}
+#pT{margin:10px 0 4px;font-size:clamp(18px,4.6vw,23px);font-weight:650;letter-spacing:.01em;line-height:1.2}
+#pD{margin:0 0 14px;color:#c5c7d4;font-size:13.5px;line-height:1.5}
+.pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:14px}
+.pbar i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#ff3b3b,#ff8a80);transition:transform .5s linear}
+.vr{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;margin-bottom:8px;padding:0 18px;border-radius:17px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);overflow:hidden;font-weight:700;letter-spacing:.2em;font-size:13px;transition:transform .35s var(--spring),border-color .4s,opacity .4s,background .4s}
+.vr:active:not(:disabled){transform:scale(.985)}
+.vr .vf{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .9s var(--ease);pointer-events:none}
+.vr[data-v=y] .vf{background:linear-gradient(90deg,rgba(141,232,180,.34),rgba(141,232,180,.1))}
+.vr[data-v=n] .vf{background:linear-gradient(90deg,rgba(255,60,55,.4),rgba(255,60,55,.12))}
+.vr[data-v=a] .vf{background:linear-gradient(90deg,rgba(190,195,215,.28),rgba(190,195,215,.08))}
+.vr span{position:relative;z-index:1}
+.vr .vp{font-variant-numeric:tabular-nums;letter-spacing:.05em;color:#e6e7ee}
+.vr:disabled{cursor:not-allowed;opacity:.62}
+.vr.sel{border-color:#fff;opacity:1;background:rgba(255,255,255,.1)}
+.vr.sel .vl::after{content:" ✓"}
+.pf{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:11.5px;color:var(--mute);letter-spacing:.04em}
+#pRes{display:none;text-align:center;font-weight:700;letter-spacing:.28em;font-size:12px;margin:0 0 10px}
+#pRes.on{display:block}
+#pRes[data-r=pass]{color:#8de8b4}#pRes[data-r=fail]{color:#ff8e88}
+/* responsive */
+@media (min-width:900px) and (min-height:520px){#spk{top:calc(var(--sat) + var(--gap))}}
+@media (max-width:520px){.tpP{font-size:10.5px}.vr{height:50px}}
+@media (max-height:520px){
+  #tw{justify-content:flex-start;padding-left:calc(var(--sal) + var(--gap));bottom:calc(var(--sab) + var(--gap))}
+  #term[data-x="1"] .tin{max-height:calc(100vh - 100px)}
+  #spk{top:calc(var(--sat) + var(--gap))}
+  #toasts{top:calc(var(--sat) + var(--gap) + 50px)}
+  .vr{height:42px;margin-bottom:6px}#pD{display:none}
+  .tx{height:64px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.cdot[data-s=connecting]{background:#ffc15a;box-shadow:0 0 12px #ffc15a}.cdot[data-s=offline]{background:#ff4b45;box-shadow:0 0 12px #ff4b45;animation-duration:.9s}
+
+/* ===== admission gate + chair console ===== */
 #gate{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(60,8,14,.5),rgba(2,0,1,.9));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .9s var(--ease),visibility 0s .9s}
 #gate.off{opacity:0;visibility:hidden;pointer-events:none}
 #gForm{width:min(380px,100%);border-radius:24px;padding:30px 24px 22px;text-align:center;touch-action:manipulation}
@@ -116,9 +229,6 @@ body.seated #bot,body.seated #who,body.seated #bOver,body.seated #hint,body.seat
 #gErr{min-height:18px;margin:10px 0 4px;color:#ff8e88;font-size:12.5px}
 #gBtn{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(255,90,90,.5);background:linear-gradient(rgba(255,60,55,.22),rgba(255,60,55,.08));font-size:11.5px;letter-spacing:.24em;font-weight:700}
 #gBtn:disabled{opacity:.5}
-@media (max-height:520px){#dkWho{display:none}.gb,.tx{min-height:48px}#who{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-/* ================= AGENDA PANEL (queue, modes, motions) ================= */
 #bAg{white-space:nowrap}
 #bAg.has::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rd);margin-left:8px;box-shadow:0 0 8px var(--rd)}
 #ag{position:fixed;z-index:11;right:calc(var(--sar) + var(--gap));top:calc(var(--sat) + var(--gap) + 54px);width:min(380px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));max-height:calc(100vh - var(--sat) - var(--sab) - 160px);max-height:calc(100dvh - var(--sat) - var(--sab) - 160px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px;padding:14px;display:none;-webkit-user-select:text;user-select:text}
@@ -148,42 +258,84 @@ body.seated #bot,body.seated #who,body.seated #bOver,body.seated #hint,body.seat
 #agForm input,#agForm textarea{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.45);color:var(--fg);font:13px system-ui,sans-serif;padding:10px 12px;margin-bottom:8px}
 #agForm textarea{min-height:70px;resize:vertical}
 .agh2{font-size:12px;color:var(--mute);padding:3px 0;overflow-wrap:anywhere}
+:root{--rd:#ff4b45}
+#bAg.hide{display:none!important}
+#agForm .agr{margin-bottom:8px}
+#agForm .agb{flex:1;min-height:36px;padding:7px 9px}
+.agq .agb{min-height:32px;padding:5px 10px;font-size:10.5px}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Interactive 3D view of the Grand Hall"></canvas>
 <div id="msg" role="alert"></div>
 <div class="bar" id="top">
-  <div class="pill" id="title">THE GRAND HALL<small id="sub">Gallery · all 100 seats</small></div>
-  <button class="pill btn" id="bAg" aria-expanded="false" aria-controls="ag">Agenda</button>
+  <div class="pill" id="title">THE GRAND HALL<small id="sub">Overview · all 100 seats</small></div>
+  <button class="pill btn hide" id="bAg" aria-expanded="false" aria-controls="ag">Console</button>
   <button class="pill btn" id="bOver">Overview</button>
 </div>
-<div id="who" class="glass" role="status" aria-live="polite"><i class="dot"></i><span class="wt" id="wTxt">Floor open</span><time id="wTime"></time></div>
-<div id="hint">Tap a seat to take it. Drag to look around, pinch to zoom.</div>
-<div id="ag" class="glass" role="dialog" aria-label="Agenda: speaker queue and motions">
-  <div class="agh"><b>THE AGENDA</b><span class="rl" id="agRole"></span><button class="agx" id="agX" aria-label="Close agenda">&#10005;</button></div>
+<div id="hint">Tap a seat to see the screen from there. Drag to look around, pinch to zoom.</div>
+<div id="map"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="ses" class="glass" data-k="OPEN" role="status"><i></i><span id="sesL">OPEN SESSION</span></div>
+<div id="spk" class="glass" role="status" aria-live="polite">
+  <div class="sr1"><i class="pls"></i><span id="sName">—</span></div>
+  <div class="sr2"><span id="sRole">Member</span>·<b id="sSt">TRANSMITTING</b></div>
+  <div class="sr3"><time id="sTime">0:00</time><div class="wv" id="sWv"></div></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tw">
+  <div id="term" class="glass" data-x="0" role="region" aria-label="Member terminal">
+    <div class="tp" id="tp" role="button" tabindex="0" aria-label="Expand or collapse terminal">
+      <i class="cdot" id="tpDot" data-s="connecting"></i><span class="tpP" id="tpPos">SEATED</span>
+      <span class="tpR" id="tpR">—</span><i class="chev"></i>
+    </div>
+    <div class="tb"><div class="tin"><div class="tinp">
+      <div class="bx conn">
+        <div style="flex:1;min-width:0"><div class="k">Connection</div><div class="v" id="tConn" style="margin-top:4px;font-size:14px;font-weight:650">CONNECTING</div></div>
+        <div class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div style="text-align:right"><div class="k">Ping</div><div id="tPing" style="font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums">—</div></div>
+        <div style="text-align:right;padding-left:6px"><div class="k">Meeting</div><div id="tMeet" style="font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums">—</div></div>
+      </div>
+      <div class="row2">
+        <div class="bx"><div class="k">Current speaker</div><div class="v" id="tSpk">Floor open</div><div class="s2" id="tSpkS">Nobody transmitting</div></div>
+        <div class="bx"><div class="qh"><div class="k">Queue</div><span class="chip" id="tChip" data-c="IDLE">IDLE</span></div><div class="v" id="tQ">—</div><div class="s2" id="tQw">Not in queue</div></div>
+      </div>
+      <div class="bx">
+        <div class="ivr"><div><div class="k">Identity Voice</div><div class="v" id="ivS">Off</div></div>
+          <button class="sw" id="ivSw" role="switch" aria-checked="false" aria-label="Identity Voice"></button></div>
+        <div class="pre" id="pre"><div>
+          <button class="ch on" data-p="Operator">Operator</button><button class="ch" data-p="Council">Council</button><button class="ch" data-p="Cipher">Cipher</button><button class="ch" data-p="Echo">Echo</button>
+        </div></div>
+      </div>
+      <div class="acts"><button class="gb main" id="bFloor" data-m="idle">REQUEST FLOOR</button><button class="gb ghost" id="bLeave">LEAVE SEAT</button></div>
+      <button class="tx" id="txB" disabled aria-label="Hold to transmit"><span class="txl" id="txL">HOLD TO TRANSMIT</span><span class="wv" id="txW"></span><span class="txt" id="txT">0:00</span></button>
+      <div class="txh" id="txH">Request the floor to unlock transmission</div>
+    </div></div></div>
+  </div>
+</div>
+<div id="dim"></div>
+<div id="pw"><div id="prop" class="glass" role="dialog" aria-label="Proposal">
+  <div class="ph"><span class="tag">PROPOSAL · <b id="pId">#014</b></span><span class="cd"><i></i><b id="pCd">0:30</b></span></div>
+  <h2 id="pT"></h2><p id="pD"></p>
+  <div class="pbar"><i id="pBar"></i></div>
+  <div id="pRes" data-r=""></div>
+  <button class="vr" data-v="y"><i class="vf"></i><span class="vl">YES</span><span class="vp">—</span></button>
+  <button class="vr" data-v="n"><i class="vf"></i><span class="vl">NO</span><span class="vp">—</span></button>
+  <button class="vr" data-v="a"><i class="vf"></i><span class="vl">ABSTAIN</span><span class="vp">—</span></button>
+  <div class="pf"><span id="pTot">0 votes</span><span id="pNote">Take a seat to vote</span></div>
+</div></div>
+<div class="bar" id="bot">
+  <button class="pill btn hide" id="bPrev">‹</button>
+  <button class="pill btn" id="bMap">Seat map</button>
+  <button class="pill btn hide" id="bNext">›</button>
+</div>
+<div id="ag" class="glass" role="dialog" aria-label="Chair console">
+  <div class="agh"><b>CONSOLE</b><span class="rl" id="agRole"></span><button class="agx" id="agX" aria-label="Close console">&#10005;</button></div>
   <div id="agBody"></div>
   <form id="agForm" class="ags hide" autocomplete="off" novalidate>
     <h3>Put a motion to the hall</h3>
     <input id="agT" maxlength="80" placeholder="Motion title" aria-label="Motion title">
     <textarea id="agD" maxlength="300" placeholder="Details (optional)" aria-label="Motion details"></textarea>
+    <div class="agr" id="agDur"></div><div class="agr" id="agRes"></div>
     <button class="agb red" type="submit">OPEN VOTE</button>
   </form>
-</div>
-<div id="map"></div>
-<div id="tags" aria-hidden="true"></div>
-<div id="toasts" aria-live="polite"></div>
-<div id="dock" class="glass" role="toolbar" aria-label="Seat controls">
-  <div id="dkWho" role="status" aria-live="polite"><i class="dot"></i><span class="wt" id="dkTxt">Floor open</span><time id="dkTime"></time></div>
-  <div id="vp"></div>
-  <div id="dkRow">
-    <button class="gb" id="bVoice" aria-expanded="false">VOICE · NATURAL</button>
-    <button class="tx" id="txB" disabled aria-label="Hold to transmit"><span id="txL">HOLD TO TRANSMIT</span></button>
-    <button class="gb ghost" id="bLeave">LEAVE SEAT</button>
-  </div>
-</div>
-<div class="bar" id="bot">
-  <button class="pill btn hide" id="bPrev">‹</button>
-  <button class="pill btn" id="bMap">Seat map</button>
-  <button class="pill btn hide" id="bNext">›</button>
 </div>
 <div id="gate"><form id="gForm" class="glass" autocomplete="off" novalidate>
   <span class="e">ACCESS TERMINAL</span>
@@ -377,250 +529,234 @@ if(window.ResizeObserver)new ResizeObserver(rs).observe(cv);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();showMsg('The 3D view was interrupted. Reload the page to continue.')});
 rs();
 apply();
-// ================= GRAND HALL — admission, seating, voice =================
-// Backend: Cloudflare Worker "grandhall" (see worker/). Change HALL_API if it is deployed elsewhere.
-const HALL_API='https://grandhall.vssadam.workers.dev',HALL_WS=HALL_API.replace(/^http/,'ws')+'/ws',TK='gh_ticket';
-const ME={id:null,name:'You'},OCCC=new THREE.Color(.62,.09,.14);
-const occ=new Map(),tagEl=new Map();
-let admitted=false,seated=false,seatBusy=false,mySeat=null,seatTO=0,glowT=0,boost=0,speaker=null,skew=0,txOn=false,holding=false,txPend=false;
-let ws=null,ticket=null,retry=0,pingT=0,retryT=0,noRetry=false,preset='natural',AC=null,nextT=0,wasOn=false;
-const PRE={natural:'Natural',operator:'Operator',council:'Council',cipher:'Cipher',echo:'Echo'};
-const nowS=()=>Date.now()+skew;
-const fmt=s=>{s=Math.max(0,s|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const online=()=>!!ws&&ws.readyState===1;
-const send=o=>{if(online()){ws.send(JSON.stringify(o));return true}return false};
+// ================= MEETING CHAMBER — live, backend-driven =================
+// The page owns presentation only. User actions are emitted as events (GrandHall.on),
+// and every piece of meeting state is pushed in by the server through the GrandHall methods.
+const HALL={session:'OPEN',locked:false,settings:{liveResults:true},meetingStart:null,clock:0,conn:{state:'connecting',ping:null}};
+const SESS={OPEN:{l:'OPEN SESSION',c:'#e8e8ee'},COUNCIL:{l:'COUNCIL SESSION',c:'#e2b866'},EMERGENCY:{l:'EMERGENCY SESSION',c:'#ff3b3b'},PRIVATE:{l:'PRIVATE SESSION',c:'#8fb0ff'},ARCHIVE:{l:'ARCHIVE MODE',c:'#9a9cab'}};
+const SC={ONLINE:'#8de8b4',WAITING:'#ffc15a',TRANSMITTING:'#ff4b45',MUTED:'#8a8fa6',OFFLINE:'#5a5a64'};
+const ME={id:'me',name:'You',role:'Member',seat:null};
+const OCCC=new THREE.Color(.62,.09,.14);
+const occ=new Map(),tagEl=new Map(),members=new Map(),queueEta={};
+let seated=false,seatBusy=false,mySeat=null,floor='idle',reqPending=false,grant=null,txOn=false,txStart=0,speaker=null,queue=[],ivc=false,preset='Operator',lastAct=Date.now(),prop=null,propHideT=0,boost=0,glowT=0,seatTO=0;
+const nowS=()=>Date.now()+HALL.clock;
+const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+const fmtH=s=>{s=Math.max(0,s|0);return (s/3600|0)+':'+String((s/60|0)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const seatAt=p=>p==null?null:typeof p==='number'?(S[p]||null):S.find(s=>s.row===+p.row&&s.col===+p.col);
+const seatName=s=>'Row '+s.row+' · Seat '+s.col;
+// ---- events out ----
+const EV={};
+const on=(e,f)=>{(EV[e]=EV[e]||[]).push(f);return()=>off(e,f)};
+const off=(e,f)=>{EV[e]=(EV[e]||[]).filter(x=>x!==f)};
+const emit=(e,d)=>{(EV[e]||[]).slice().forEach(f=>{try{f(d)}catch(err){console.error('[GrandHall]',e,err)}});try{dispatchEvent(new CustomEvent('grandhall:'+e,{detail:d}))}catch(_){}};
+const seatInfo=s=>s?{row:s.row,col:s.col,index:s.i}:null;
+// glow light for the chair the user taps
 const seatLight=new THREE.PointLight(0xff3040,0,900,2);scene.add(seatLight);
-// ---- notices ----
-function notify(t,b){const c=$('toasts'),e=document.createElement('div');e.className='toast glass';e.innerHTML='<b></b><span></span>';
-  e.firstChild.textContent=t;e.lastChild.textContent=b||'';while(c.children.length>=3)c.firstChild.remove();c.appendChild(e);
-  setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),460)},3600)}
-// ---- audio context (needs a user gesture) ----
-function ensureAC(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C({latencyHint:'interactive'})}if(AC.state==='suspended')AC.resume();return AC}
-addEventListener('pointerdown',ensureAC,true);
-// ---- hearing the speaker: 16 kHz PCM frames, small jitter buffer ----
-function playPcm(buf){const c=AC;if(!c||c.state!=='running'||buf.byteLength<2)return;
-  const i16=new Int16Array(buf.slice(0,buf.byteLength&~1)),f=c.createBuffer(1,i16.length,16000),d=f.getChannelData(0);
-  for(let i=0;i<i16.length;i++)d[i]=i16[i]/32768;
-  const s=c.createBufferSource();s.buffer=f;s.connect(c.destination);
-  if(nextT<c.currentTime+.02)nextT=c.currentTime+.14;s.start(nextT);nextT+=f.duration}
-// ---- microphone + voice changer (pitch shift / ring mod in a worklet, filters before it) ----
-const WK=`class P extends AudioWorkletProcessor{constructor(){super();this.r=1;this.g=0;this.W=Math.round(sampleRate*.05);this.b=new Float32Array(this.W*2+8);this.w=0;this.p=0;this.t=0;this.s=0;this.c=0;this.d=0;this.o=new Int16Array(640);this.k=0;this.port.onmessage=e=>{this.r=e.data.r;this.g=e.data.g}}
-rd(d){const n=this.b.length;let x=this.w-d;while(x<0)x+=n;const i=Math.floor(x),f=x-i;return this.b[i%n]*(1-f)+this.b[(i+1)%n]*f}
-process(I){const x=I[0]&&I[0][0];if(!x)return true;const n=this.b.length,W=this.W,st=sampleRate/16000;
-for(let i=0;i<x.length;i++){this.b[this.w]=x[i];this.w=(this.w+1)%n;
-this.p+=(1-this.r)/W;this.p-=Math.floor(this.p);
-const q=(this.p+.5)%1,g1=.5-.5*Math.cos(6.2832*this.p),g2=.5-.5*Math.cos(6.2832*q);
-let y=this.rd(this.p*W+1)*g1+this.rd(q*W+1)*g2;
-if(this.g){this.t+=1/sampleRate;y*=1-this.g+this.g*Math.sin(6.2832*55*this.t)}
-this.s+=y;this.c++;this.d+=1;
-if(this.d>=st){this.d-=st;let v=this.s/this.c;this.s=0;this.c=0;v=Math.max(-1,Math.min(1,v*1.2));this.o[this.k++]=v*32767;if(this.k===640){this.port.postMessage(this.o.buffer.slice(0));this.k=0}}}
-return true}}registerProcessor('hall-cap',P)`;
-const mic={ok:false,pend:null,mod:false,stream:null,src:null,wk:null,nodes:[]};
-async function prepMic(){
-  if(mic.ok)return;if(mic.pend)return mic.pend;
-  mic.pend=(async()=>{try{
-    const c=ensureAC();if(!c||!navigator.mediaDevices||!c.audioWorklet)throw 0;await c.resume();
-    if(!mic.mod){await c.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'application/javascript'})));mic.mod=true}
-    mic.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    mic.src=c.createMediaStreamSource(mic.stream);
-    mic.wk=new AudioWorkletNode(c,'hall-cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});
-    mic.wk.port.onmessage=e=>{if(txOn&&online())ws.send(e.data)};
-    const z=c.createGain();z.gain.value=0;mic.wk.connect(z);z.connect(c.destination);
-    mic.ok=true;applyVoice();if(!seated)killMic();
-  }catch(err){killMic();notify('Microphone unavailable','Allow microphone access to speak.')}mic.pend=null})();return mic.pend}
-function killMic(){mic.ok=false;try{mic.stream&&mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}
-  [mic.src,mic.wk,...mic.nodes].forEach(n=>{try{n&&n.disconnect()}catch(e){}});mic.stream=mic.src=mic.wk=null;mic.nodes=[]}
-function applyVoice(){if(!mic.ok)return;const c=AC;mic.nodes.forEach(n=>{try{n.disconnect()}catch(e){}});mic.nodes=[];try{mic.src.disconnect()}catch(e){}
-  const P={natural:[1,0],operator:[1,0],council:[.76,0],cipher:[.93,1],echo:[1,0]}[preset],S=mic.src,W=mic.wk,bq=(t,f,g)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;if(g)b.gain.value=g;return b};
-  W.port.postMessage({r:P[0],g:P[1]});
-  if(preset==='operator'){const h=bq('highpass',450),l=bq('lowpass',2800);S.connect(h);h.connect(l);l.connect(W);mic.nodes=[h,l]}
-  else if(preset==='council'){const l=bq('lowshelf',220,7);S.connect(l);l.connect(W);mic.nodes=[l]}
-  else if(preset==='echo'){const d=c.createDelay(1),f=c.createGain(),w=c.createGain();d.delayTime.value=.24;f.gain.value=.38;w.gain.value=.5;S.connect(W);S.connect(d);d.connect(f);f.connect(d);d.connect(w);w.connect(W);mic.nodes=[d,f,w]}
-  else S.connect(W)}
-// voice chips
-$('vp').innerHTML=Object.keys(PRE).map(k=>'<button class="ch'+(k===preset?' on':'')+'" data-p="'+k+'">'+PRE[k]+'</button>').join('');
-$('bVoice').onclick=()=>{const o=$('vp').classList.toggle('on');$('bVoice').setAttribute('aria-expanded',o)};
-$('vp').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;preset=b.dataset.p;
-  $('vp').querySelectorAll('.ch').forEach(c=>c.classList.toggle('on',c===b));applyVoice();render()});
-// ---- hold to transmit ----
-const txB=$('txB');
-function beginTx(){txOn=true;if(navigator.vibrate)navigator.vibrate(12);render()}
-function endTx(fromServer){if(!txOn)return;txOn=false;if(!fromServer)send({t:'ptt',on:false});render()}
-function holdStart(){if(!seated||holding||txOn)return;ensureAC();
-  if(!mic.ok){prepMic();notify('Microphone','Allow the microphone, then hold again.');return}
-  if(speaker&&speaker.id!==ME.id){notify('Floor in use',speaker.name+' is speaking.');return}
-  const why=blockWhy();if(why){if(!inQ())send({t:'queue',on:true});notify(inQ()?'Waiting':'Hand raised',why);return}
-  holding=true;txPend=true;if(!send({t:'ptt',on:true})){holding=false;txPend=false;notify('Offline','Reconnecting to the hall…')}}
-function holdEnd(){holding=false;if(txOn)endTx()}
-txB.addEventListener('pointerdown',e=>{e.preventDefault();try{txB.setPointerCapture(e.pointerId)}catch(_){}holdStart()});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>txB.addEventListener(ev,holdEnd));
-txB.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();holdStart()}});
-txB.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')holdEnd()});
-txB.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('blur',holdEnd);document.addEventListener('visibilitychange',()=>{if(document.hidden)holdEnd()});
-$('bLeave').onclick=()=>goOver();
-// ---- seat tags + seat map ----
-const _v=new THREE.Vector3();
+// ---- speaker helpers ----
+const curSpeaker=()=>speaker||(txOn?{id:ME.id,name:ME.name,role:ME.role,startedAt:txStart,isMe:true}:null);
+const spkSecs=()=>{const c=curSpeaker();return c?(nowS()-c.startedAt)/1000:0};
+// ---- tags, seat map and recolour ----
+const dispStatus=m=>m.status==='OFFLINE'?'OFFLINE':(speaker&&speaker.id===m.id)?'TRANSMITTING':queue.includes(m.id)?'WAITING':m.status==='MUTED'?'MUTED':'ONLINE';
+const tagUp=(el,m)=>{const st=dispStatus(m);el.dataset.s=st;el.style.setProperty('--c',SC[st]);el.lastChild.textContent=st};
 function occSync(){
   mp.querySelectorAll('.s').forEach(b=>{const s=S.find(x=>x.row==b.dataset.r&&x.col==b.dataset.c),o=s&&occ.get(s.i);b.classList.toggle('occ',!!o&&o!==ME)});
-  occ.forEach((m,i)=>{if(m===ME)return;let el=tagEl.get(i);if(!el){el=document.createElement('div');el.className='tg';el.innerHTML='<i></i><span></span>';$('tags').appendChild(el);tagEl.set(i,el)}
-    el.lastChild.textContent=m.name;el.classList.toggle('sp',!!speaker&&speaker.id===m.id)});
-  tagEl.forEach((el,i)=>{if(!occ.has(i)||occ.get(i)===ME){el.remove();tagEl.delete(i)}});recolor()}
+  occ.forEach((m,i)=>{if(m===ME)return;let el=tagEl.get(i);if(!el){el=document.createElement('div');el.className='tg';el.innerHTML='<i></i><span></span>';$('tags').appendChild(el);tagEl.set(i,el)}tagUp(el,m)});
+  tagEl.forEach((el,i)=>{if(!occ.has(i)||occ.get(i)===ME){el.remove();tagEl.delete(i)}});
+  recolor()}
+const statusRefresh=()=>{occ.forEach((m,i)=>{const el=tagEl.get(i);if(el&&m!==ME)tagUp(el,m)})};
+const _v=new THREE.Vector3();
 function tags(){const w=cv.clientWidth,h=cv.clientHeight;
   tagEl.forEach((el,i)=>{const s=S[i];_v.set(s.x,430,s.z);const d=cam.position.distanceTo(_v);_v.project(cam);
     if(_v.z>1||Math.abs(_v.x)>1.1||Math.abs(_v.y)>1.1){el.style.opacity=0;return}
     el.style.transform='translate3d('+((_v.x*.5+.5)*w).toFixed(1)+'px,'+((-_v.y*.5+.5)*h).toFixed(1)+'px,0) translate(-50%,-50%)';
-    el.style.opacity=Math.max(0,Math.min(.95,1.15-d/9000)).toFixed(2);el.classList.toggle('t',d<3200||el.classList.contains('sp'))})}
+    el.style.opacity=Math.max(0,Math.min(.95,1.15-d/9000)).toFixed(2);
+    el.classList.toggle('t',d<3200||el.dataset.s==='TRANSMITTING')})}
+// ---- notifications ----
+function notify(t,b){const c=$('toasts'),e=document.createElement('div');e.className='toast glass';e.innerHTML='<i class="td"></i><div><b></b><span></span></div>';
+  e.querySelector('b').textContent=t;e.querySelector('span').textContent=b||'';
+  while(c.children.length>=3)c.firstChild.remove();c.appendChild(e);
+  setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),460)},3800)}
+// ---- waveforms + speaker card ----
+const wvHTML=n=>{let h='';for(let i=0;i<n;i++)h+='<i style="--i:'+i+'"></i>';return h};
+$('sWv').innerHTML=wvHTML(14);$('txW').innerHTML=wvHTML(26);
+function renderSpk(){const sp=$('spk'),c=curSpeaker();
+  if(c){$('sName').textContent=c.isMe?'You':c.name;$('sRole').textContent=c.role;$('sTime').textContent=fmt(spkSecs());sp.classList.add('on')}else sp.classList.remove('on')}
+// ---- connection ----
+function applyConn(){const c=HALL.conn,t=c.state==='connected'?'CONNECTED':c.state==='offline'?'OFFLINE':'CONNECTING';
+  $('tConn').textContent=t;$('tpDot').dataset.s=c.state;$('tPing').textContent=c.ping!=null?Math.round(c.ping)+' ms':'—';
+  if(c.state==='offline'&&txOn)stopTx()}
+const online=()=>HALL.conn.state!=='offline';
+// ---- terminal ----
+const term=$('term'),txB=$('txB');
+const setX=on=>{term.dataset.x=on?'1':'0';lastAct=Date.now()};
+function ui(){
+  if(!seated)return;
+  const arch=HALL.session==='ARCHIVE',idx=queue.indexOf(ME.id),c=curSpeaker(),sec=spkSecs(),off_=!online();
+  $('tMeet').textContent=HALL.meetingStart?fmtH((nowS()-HALL.meetingStart)/1000):'—';
+  $('tSpk').textContent=c?(c.isMe?'You':c.name):'Floor open';
+  $('tSpkS').textContent=c?(c.isMe?'Transmitting':c.role+' · '+fmt(sec)):'Nobody transmitting';
+  let chip='IDLE',q='—',w='Not in queue';
+  if(floor==='queued'){chip='WAITING';q=idx>=0?'#'+(idx+1):'…';const e=queueEta[ME.id];w=idx<0?'Request sent':e!=null?'Est. wait ~'+fmt(e):'Waiting for the floor'}
+  else if(floor==='approved'){chip='APPROVED';q='Granted';w=txOn?'You are live':(grant&&grant.expiresAt?'Expires in '+fmt((grant.expiresAt-nowS())/1000):'Floor is yours')}
+  $('tChip').textContent=chip;$('tChip').dataset.c=chip;$('tQ').textContent=q;$('tQw').textContent=w;
+  const f=$('bFloor');f.dataset.m=floor;f.textContent=floor==='idle'?'REQUEST FLOOR':floor==='queued'?'CANCEL REQUEST':'YIELD FLOOR';f.disabled=arch||off_;
+  txB.disabled=floor!=='approved'||arch||off_;txB.classList.toggle('rdy',floor==='approved'&&!txOn);txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
+  $('txL').textContent=txOn?'TRANSMITTING':'HOLD TO TRANSMIT';
+  if(txOn)$('txT').textContent=fmt((nowS()-txStart)/1000);
+  $('txH').textContent=off_?'Connection lost':arch?'Archive mode · playback only':txOn?'Release to stop':floor==='approved'?'Hold the button to speak':floor==='queued'?'Waiting for the floor…':'Request the floor to unlock transmission';
+  const r=$('tpR');r.className='tpR';
+  if(off_){r.textContent='OFFLINE';r.classList.add('hot')}
+  else if(txOn){r.textContent='● LIVE '+fmt((nowS()-txStart)/1000);r.classList.add('live')}
+  else if(floor==='approved'){r.textContent='FLOOR GRANTED';r.classList.add('hot')}
+  else if(floor==='queued'){r.textContent=idx>=0?'#'+(idx+1)+' IN QUEUE':'REQUESTED';r.classList.add('hot')}
+  else r.textContent=HALL.meetingStart?fmtH((nowS()-HALL.meetingStart)/1000):'—';
+  $('ivS').textContent=ivc?'Voice · '+preset:'Off'}
+// ---- user actions (all emitted to the backend) ----
+function reqFloor(){if(!seated)return;
+  if(HALL.session==='ARCHIVE'){notify('Archive Mode','Playback only. Floor requests are disabled.');return}
+  if(!online()){notify('Offline','Reconnect to request the floor.');return}
+  if(floor==='idle'){floor='queued';reqPending=true;emit('floor:request',{seat:seatInfo(mySeat)})}
+  else if(floor==='queued'){floor='idle';reqPending=false;emit('floor:cancel',{})}
+  else{if(txOn)stopTx();floor='idle';grant=null;emit('floor:yield',{})}
+  ui()}
+function startTx(){if(!seated||txOn||floor!=='approved'||HALL.session==='ARCHIVE'||!online())return;
+  txOn=true;txStart=nowS();emit('transmit:start',{seat:seatInfo(mySeat),voice:ivc?{preset}:null});renderSpk();statusRefresh();setX(true);ui();if(navigator.vibrate)navigator.vibrate(12)}
+function stopTx(){if(!txOn)return;const d=(nowS()-txStart)/1000;txOn=false;emit('transmit:stop',{duration:d});renderSpk();statusRefresh();ui()}
+$('bFloor').onclick=reqFloor;$('bLeave').onclick=()=>goOver();
+txB.addEventListener('pointerdown',e=>{e.preventDefault();try{txB.setPointerCapture(e.pointerId)}catch(_){}startTx()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>txB.addEventListener(ev,stopTx));
+txB.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();startTx()}});
+txB.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')stopTx()});
+txB.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',stopTx);
+$('ivSw').onclick=()=>{ivc=!ivc;$('ivSw').setAttribute('aria-checked',ivc);$('pre').classList.toggle('on',ivc);emit('voice:change',{enabled:ivc,preset});ui()};
+$('pre').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;preset=b.dataset.p;$('pre').querySelectorAll('.ch').forEach(c=>c.classList.toggle('on',c===b));emit('voice:change',{enabled:ivc,preset});ui()});
+$('tp').onclick=()=>setX(term.dataset.x!=='1');
+$('tp').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setX(term.dataset.x!=='1')}});
+term.addEventListener('pointerdown',()=>{lastAct=Date.now()});term.addEventListener('focusin',()=>{lastAct=Date.now()});
 // ---- sit / leave ----
+const _goSeatRaw=goSeatRaw;
 function goSeat(s){
-  if(!admitted||seatBusy)return;
+  if(seatBusy)return;
   const o=occ.get(s.i);
-  if(o&&o!==ME){notify('Seat taken',o.name+' is seated here.');return}
-  if(seated){occ.delete(mySeat.i);mySeat=s;occ.set(s.i,ME);send({t:'sit',seat:s.i});occSync();goSeatRaw(s);return}
+  if(o&&o!==ME){notify('Seat Occupied',o.name+' is seated here.');return}
+  if(seated){occ.delete(mySeat.i);const from=mySeat;mySeat=s;ME.seat=s.i;occ.set(s.i,ME);$('tpPos').textContent='R'+s.row+' · S'+s.col;occSync();emit('seat:change',{from:seatInfo(from),to:seatInfo(s)});_goSeatRaw(s);return}
+  if(HALL.locked){notify('Meeting Locked','No new members can take a seat right now.');return}
   seatBusy=true;sel=s;hov=null;recolor();seatLight.position.set(s.x,330,s.z);glowT=1;closeMap();
-  send({t:'sit',seat:s.i});
-  seatTO=setTimeout(()=>{glowT=0;goSeatRaw(s,()=>sit(s))},520)}
-function sit(s){seatBusy=false;seated=true;mySeat=s;occ.set(s.i,ME);occSync();
-  document.body.classList.add('seated');notify('You are seated',seatName(s)+'. Hold to transmit when the floor is clear.');prepMic();render()}
-const seatName=s=>'Row '+s.row+' · Seat '+s.col;
-function unsit(silent){clearTimeout(seatTO);glowT=0;const was=seated||seatBusy,wasSeated=seated;
-  if(txOn||holding){holding=false;endTx()}
-  seated=false;seatBusy=false;if(mySeat){occ.delete(mySeat.i);mySeat=null}
-  document.body.classList.remove('seated');$('vp').classList.remove('on');killMic();occSync();render();
-  if(was&&!silent)send({t:'leave'});
-  if(wasSeated&&!silent)notify('You left your seat','Back in the gallery.')}
-function rejectSeat(msg){if(!(seated||seatBusy))return;unsit(true);goOver();notify('Seat unavailable',msg||'That seat could not be taken.')}
-// ---- render: speaker line (gallery pill + taskbar), button states ----
-function render(){
-  const sp=speaker,me=!!sp&&sp.id===ME.id,t=sp?(me||txOn?'You are speaking':sp.name+' is speaking'):'Floor open',tm=sp?fmt((nowS()-sp.t0)/1000):'';
-  $('wTxt').textContent=$('dkTxt').textContent=t;$('wTime').textContent=$('dkTime').textContent=tm;
-  $('who').classList.toggle('live',!!sp);$('dkWho').classList.toggle('live',!!sp);
-  const busy=!!sp&&!me&&!txOn,blk=seated&&!sp&&!txOn&&!!blockWhy();txB.disabled=!seated||busy||!online();txB.classList.toggle('live',txOn);txB.setAttribute('aria-pressed',txOn);
-  $('txL').textContent=txOn?'TRANSMITTING':!online()?'RECONNECTING…':busy?'FLOOR IN USE':blk?(inQ()?'WAITING · #'+(queue.findIndex(q=>q.id===ME.id)+1):'RAISE HAND'):'HOLD TO TRANSMIT';
-  $('bVoice').textContent='VOICE · '+PRE[preset].toUpperCase()}
-setInterval(render,500);
-// ---- connection to the hall ----
-
-// ---- agenda: meeting mode, speaker queue, motions and voting ----
-let hMode='open',queue=[],grant=null,prop=null,hist=[],meS={r:'',vote:null,own:false},gotState=false,pMode=null,pGrant=null,pProp=null,pStat=null;
-const MODEL={open:'Open floor',queue:'Queue',moderated:'Moderated'},
-  MODED={open:'First come, first heard. Hold to transmit when the floor is clear.',queue:'Raise your hand. The queue is served in order; you have 15 seconds to take your turn.',moderated:'Raise your hand. The chair chooses who speaks.'};
-const inQ=()=>queue.some(q=>q.id===ME.id);
-function blockWhy(){if(hMode==='moderated'&&grant!==ME.id)return 'The chair has not given you the floor.';
-  if(hMode==='queue'&&queue.length&&queue[0].id!==ME.id)return 'Wait for your turn in the queue.';return ''}
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function agRender(){
-  const b=$('agBody');b.textContent='';const isM=meS.r==='m',canP=isM||meS.r==='p';
-  $('agRole').textContent=isM?'Chair':meS.r==='p'?'Proposer':'Member';
-  // floor
-  const f=el('div','ags');f.appendChild(el('h3',0,'Floor · '+MODEL[hMode]));f.appendChild(el('p',0,MODED[hMode]));
-  if(isM){const r=el('div','agr');['open','queue','moderated'].forEach(k=>{const c=el('button','agb'+(k===hMode?' on':''),MODEL[k]);c.dataset.act='mode';c.dataset.v=k;r.appendChild(c)});f.appendChild(r)}
-  if(hMode!=='open'){
-    if(grant){const g=queue.find(q=>q.id===grant),gm=grant===ME.id?'you':(g?g.name:'a member');f.appendChild(el('p',0,'Floor granted to '+gm+'.'))}
-    queue.forEach((q,i)=>{const row=el('div','agq');row.appendChild(el('i',0,String(i+1)));row.appendChild(el('span',0,q.id===ME.id?q.name+' (you)':q.name));
-      if(isM&&hMode==='moderated'){const g=el('button','agb','Give floor');g.dataset.act='grant';g.dataset.id=q.id;row.appendChild(g)}f.appendChild(row)});
-    if(!queue.length)f.appendChild(el('p',0,'No hands raised.'));
-    const r=el('div','agr');
-    if(seated){const h=el('button','agb'+(inQ()?' on':''),inQ()?'Lower hand':'Raise hand');h.dataset.act='hand';r.appendChild(h)}
-    else r.appendChild(el('p',0,'Take a seat to raise your hand.'));
-    f.appendChild(r)}
-  if(isM&&speaker){const r=el('div','agr'),x=el('button','agb red','Release floor');x.dataset.act='rel';r.appendChild(x);f.appendChild(r)}
-  b.appendChild(f);
-  // motion
-  const m=el('div','ags');m.appendChild(el('h3',0,'Motion'));
-  if(!prop)m.appendChild(el('p',0,'No motion before the hall.'));
-  else{m.appendChild(el('div','agm',prop.title));if(prop.body)m.appendChild(el('div','agd',prop.body));
-    const tot=prop.y+prop.n+prop.a,w=v=>tot?(v*100/tot).toFixed(1)+'%':'0%',t=el('div','agt');
-    ['y','n','a'].forEach(k=>{const s=el('i',k);s.style.width=w(prop[k]);t.appendChild(s)});m.appendChild(t);
-    m.appendChild(el('div','agc','Yes '+prop.y+' · No '+prop.n+' · Abstain '+prop.a+' · by '+prop.by+(prop.status==='closed'?' · '+String(prop.res).toUpperCase():'')));
-    if(prop.status==='open'){const r=el('div','agr');[['y','Yes'],['n','No'],['a','Abstain']].forEach(([k,l])=>{const c=el('button','agb'+(meS.vote===k?' on':''),l);c.dataset.act='vote';c.dataset.v=k;c.disabled=!!meS.vote||!online();r.appendChild(c)});
-      if(isM||meS.own){const c=el('button','agb red','Close vote');c.dataset.act='closeP';r.appendChild(c)}m.appendChild(r);
-      if(meS.vote)m.appendChild(el('p',0,'Your vote is recorded and cannot be changed. Ballots are secret.'))}}
-  b.appendChild(m);
-  if(hist.length){const h=el('div','ags');h.appendChild(el('h3',0,'Earlier motions'));
-    hist.slice().reverse().forEach(x=>h.appendChild(el('div','agh2',x.title+' — '+String(x.res||'closed').toUpperCase()+' ('+x.y+'/'+x.n+'/'+x.a+')')));b.appendChild(h)}
-  $('agForm').classList.toggle('hide',!(canP&&!(prop&&prop.status==='open')));
-  $('bAg').classList.toggle('has',!!prop&&prop.status==='open'&&!meS.vote)}
-function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);$('bAg').setAttribute('aria-expanded',on);if(on)agRender()}
-$('bAg').onclick=()=>agToggle();$('agX').onclick=()=>agToggle(false);
-$('ag').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')agToggle(false)});
-$('ag').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='mode')send({t:'mode',mode:b.dataset.v});
-  else if(a==='hand')send({t:'queue',on:!inQ()});
-  else if(a==='grant')send({t:'grant',id:b.dataset.id});
-  else if(a==='rel')send({t:'release'});
-  else if(a==='vote'&&prop)send({t:'vote',pid:prop.id,v:b.dataset.v});
-  else if(a==='closeP'&&prop)send({t:'close',pid:prop.id})});
-$('agForm').addEventListener('submit',e=>{e.preventDefault();const t=$('agT').value.trim();if(t.length<3){notify('Motion','Give the motion a title.');return}
-  if(send({t:'propose',title:t,body:$('agD').value.trim()})){$('agT').value='';$('agD').value=''}});
-function agState(d){
-  hMode=MODES_OK.includes(d.mode)?d.mode:'open';queue=Array.isArray(d.queue)?d.queue:[];grant=d.grant||null;prop=d.prop||null;hist=Array.isArray(d.hist)?d.hist:[];
-  meS=d.me||{r:'',vote:null,own:false};
-  if(gotState){
-    if(hMode!==pMode)notify('Meeting mode',MODEL[hMode]+'. '+MODED[hMode]);
-    if(grant===ME.id&&pGrant!==ME.id)notify('You have the floor','The chair has given you the floor. Hold to transmit.');
-    if(prop&&prop.status==='open'&&(pProp!==prop.id))notify('New motion',prop.title);
-    if(prop&&prop.status==='closed'&&pProp===prop.id&&pStat==='open')notify('Vote closed',prop.title+' — '+String(prop.res).toUpperCase());
-  }
-  gotState=true;pMode=hMode;pGrant=grant;pProp=prop?prop.id:null;pStat=prop?prop.status:null;
-  agRender()}
-const MODES_OK=['open','queue','moderated'];
-function onState(d){
-  skew=d.now-Date.now();let me=null;
-  occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});
-  d.members.forEach(m=>{if(m.id===ME.id){me=m;return}if(m.seat!=null)occ.set(m.seat,m)});
-  speaker=d.speaker||null;agState(d);
-  if(seated&&mySeat&&(!me||me.seat!==mySeat.i))send({t:'sit',seat:mySeat.i});
-  if(speaker&&speaker.id===ME.id&&!txOn&&!txPend)send({t:'ptt',on:false});
-  occSync();render()}
-function connect(){
-  if(!ticket||noRetry)return;clearTimeout(retryT);
-  let sock;try{sock=new WebSocket(HALL_WS,['hall.v1','auth.'+ticket])}catch(e){return}
-  ws=sock;sock.binaryType='arraybuffer';
-  sock.onopen=()=>{if(retry>0)notify('Reconnected','You are back in the hall.');retry=0;wasOn=true;clearInterval(pingT);pingT=setInterval(()=>{if(sock.readyState===1)sock.send('ping')},25000);render()};
-  sock.onmessage=e=>{
-    if(typeof e.data!=='string'){playPcm(e.data);return}
-    let d;try{d=JSON.parse(e.data)}catch(_){return}
-    if(d.t==='state')onState(d);
-    else if(d.t==='ok'){txPend=false;if(holding)beginTx();else send({t:'ptt',on:false})}
-    else if(d.t==='busy'){txPend=false;holding=false;notify('Floor in use',d.msg||((speaker?speaker.name:'Another member')+' is speaking.'));render()}
-    else if(d.t==='stop'){holding=false;endTx(true);notify('Floor released',d.msg||'')}
-    else if(d.t==='err'){if(d.code==='seat')rejectSeat(d.msg);else if(d.code==='replaced'){noRetry=true;leaveHall(d.msg)}else notify('Notice',d.msg||'')}};
-  sock.onclose=ev=>{if(ws!==sock)return;clearInterval(pingT);txPend=false;if(txOn){txOn=false}holding=false;
-    if(ev.code===4401||ev.code===4403){leaveHall('Your session has ended. Enter your code again.');return}
-    if(noRetry)return;if(wasOn&&retry===0)notify('Connection lost','Reconnecting…');
-    render();retryT=setTimeout(connect,Math.min(8000,700*Math.pow(2,retry++)))}}
-function leaveHall(msg){noRetry=true;clearTimeout(retryT);clearInterval(pingT);const s=ws;ws=null;try{s&&s.close()}catch(e){}
-  admitted=false;ticket=null;wasOn=false;try{sessionStorage.removeItem(TK)}catch(e){}
-  if(seated||seatBusy){unsit(true);goOver()}speaker=null;hMode='open';queue=[];grant=null;prop=null;hist=[];meS={r:'',vote:null,own:false};gotState=false;agToggle(false);occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});occSync();render();
-  $('gate').classList.remove('off');$('gErr').textContent=msg||'';$('gBtn').disabled=false}
-function admit(t,silent){
-  let p;try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch(e){return false}
-  if(!p||!p.u||p.e<Date.now()/1000)return false;
-  ME.id=p.u;ME.name=p.n||'You';ticket=t;admitted=true;noRetry=false;retry=0;
-  try{sessionStorage.setItem(TK,t)}catch(e){}
-  $('gate').classList.add('off');$('gCode').value='';$('gErr').textContent='';
-  if(!silent)notify('Welcome, '+ME.name,'You are in the gallery. Tap a seat to take part.');
-  connect();return true}
-// ---- admission terminal ----
-$('gate').addEventListener('keydown',e=>e.stopPropagation());
-$('gForm').addEventListener('submit',async e=>{e.preventDefault();ensureAC();
-  const raw=$('gCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),err=$('gErr'),btn=$('gBtn');
-  if(!/^VC\d{2}Q[1-4][0-9A-F]{4}\d{4}[0-9A-HJKMNP-TV-Z]{4}$/.test(raw)){err.textContent='Enter your full member code.';return}
-  const code=raw.slice(0,2)+'-'+raw.slice(2,6)+'-'+raw.slice(6,10)+'-'+raw.slice(10,14)+'-'+raw.slice(14);
-  err.textContent='';btn.disabled=true;btn.textContent='VERIFYING…';
-  try{const r=await fetch(HALL_API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})}),j=await r.json();
-    if(j&&j.ok&&j.ticket&&admit(j.ticket)){}else err.textContent=(j&&j.error)||'Access denied.'}
-  catch(x){err.textContent='The hall cannot be reached. Try again shortly.'}
-  btn.disabled=false;btn.textContent='ADMIT'});
-// ---- ceiling ring glows for whoever speaks ----
-function fx(dt){boost+=((speaker?1:0)-boost)*Math.min(1,dt*3.5);
+  emit('seat:request',seatInfo(s));
+  seatTO=setTimeout(()=>{glowT=0;_goSeatRaw(s,()=>sit(s))},520)}
+function sit(s,quiet){seatBusy=false;seated=true;mySeat=s;ME.seat=s.i;occ.set(s.i,ME);floor='idle';reqPending=false;grant=null;occSync();
+  document.body.classList.add('seated');$('tpPos').textContent='R'+s.row+' · S'+s.col;
+  term.classList.add('on');setX(true);if(!quiet)notify('Member Joined','You · '+seatName(s)+'. Welcome to the chamber.');ui()}
+function unsit(silent){clearTimeout(seatTO);glowT=0;const was=seated||seatBusy,from=seatInfo(mySeat||sel);if(txOn)stopTx();
+  const wasSeated=seated;floor='idle';reqPending=false;grant=null;seated=false;seatBusy=false;
+  if(mySeat){occ.delete(mySeat.i);mySeat=null}ME.seat=null;
+  term.classList.remove('on');term.dataset.x='0';document.body.classList.remove('seated');
+  renderSpk();occSync();renderProp();
+  if(was&&!silent)emit('seat:leave',from);
+  if(wasSeated&&!silent)notify('Member Left','You left your seat and returned to spectator mode.')}
+// ---- members (server -> UI) ----
+function applyMember(d){
+  if(!d||d.id==null||d.id===ME.id)return null;
+  const old=members.get(d.id),s=seatAt(d.seat);
+  if(old&&old.seat!=null&&occ.get(old.seat)===old&&(!s||old.seat!==s.i))occ.delete(old.seat);
+  const m=Object.assign(old||{},{id:d.id,name:d.name||(old&&old.name)||'Member',role:d.role||(old&&old.role)||'Member',status:d.status||(old&&old.status)||'ONLINE'});
+  m.seat=s?s.i:null;members.set(d.id,m);
+  if(s&&!(mySeat&&mySeat.i===s.i))occ.set(s.i,m);
+  return m}
+function setMembers(list){
+  occ.forEach((m,i)=>{if(m!==ME)occ.delete(i)});members.clear();
+  (list||[]).forEach(applyMember);occSync()}
+function upsertMember(d){const was=members.get(d&&d.id),had=was&&was.seat!=null,m=applyMember(d);if(!m)return;occSync();
+  if(!had&&m.seat!=null&&!d.silent)notify('Member Joined',m.name+' · '+seatName(S[m.seat]))}
+function removeMember(id,silent){const m=members.get(id);if(!m)return;if(m.seat!=null&&occ.get(m.seat)===m)occ.delete(m.seat);members.delete(id);
+  if(speaker&&speaker.id===id)setSpeaker(null);occSync();if(!silent&&m.seat!=null)notify('Member Left',m.name+' left the chamber')}
+function setMemberStatus(id,status){const m=members.get(id);if(!m||!SC[status])return;m.status=status;statusRefresh()}
+// ---- floor / queue / speaker (server -> UI) ----
+function setSpeaker(d){
+  if(!d){speaker=null}else{const m=members.get(d.id)||{};speaker={id:d.id,name:d.name||m.name||'Member',role:d.role||m.role||'Member',startedAt:d.startedAt||nowS(),isMe:d.id===ME.id}}
+  statusRefresh();renderSpk();ui()}
+function setQueue(list){
+  queue=[];(list||[]).forEach(x=>{const id=typeof x==='object'?x.id:x;queue.push(id);if(typeof x==='object'&&x.eta!=null)queueEta[id]=x.eta;else delete queueEta[id]});
+  if(queue.includes(ME.id)){reqPending=false;if(floor!=='approved'&&seated)floor='queued'}
+  else if(floor==='queued'&&!reqPending)floor='idle';
+  statusRefresh();ui()}
+function grantFloor(o){if(!seated)return;floor='approved';reqPending=false;grant={expiresAt:o&&o.expiresAt};notify('Transmission Granted','You have the floor. Hold to transmit.');setX(true);ui()}
+function revokeFloor(o){if(txOn)stopTx();const had=floor!=='idle';floor='idle';reqPending=false;grant=null;if(had&&!(o&&o.silent))notify('Floor Released',(o&&o.reason)||'Your turn has ended.');ui()}
+function floorDenied(reason){floor='idle';reqPending=false;notify('Request Declined',reason||'The floor request was not accepted.');ui()}
+function rejectSeat(reason){if(!(seated||seatBusy))return;unsit(true);goOver();notify('Seat Unavailable',reason||'That seat could not be taken.')}
+function restoreSeat(row,col){const s=col===undefined?seatAt(row):seatAt({row,col});if(!s||seated||seatBusy)return false;const o=occ.get(s.i);if(o&&o!==ME)return false;
+  seatBusy=true;sel=s;hov=null;recolor();_goSeatRaw(s,()=>sit(s,true));return true}
+// ---- session / settings ----
+function setSession(k){if(!SESS[k])return;const first=!$('ses').dataset.init;if(!first&&HALL.session===k)return;HALL.session=k;const s=$('ses');s.dataset.k=k;s.dataset.init=1;s.style.setProperty('--c',SESS[k].c);$('sesL').textContent=SESS[k].l;
+  if(!first)notify('Session Changed',SESS[k].l);if(k==='ARCHIVE'&&txOn)stopTx();ui()}
+function setLocked(v){v=!!v;if(HALL.locked===v)return;HALL.locked=v;notify(v?'Meeting Locked':'Meeting Unlocked',v?'New members cannot take a seat.':'Seats are open again.')}
+function endMeeting(o){notify('Meeting Ended',(o&&o.reason)||'The session has been closed.');if(txOn)stopTx();floor='idle';reqPending=false;grant=null;queue=[];speaker=null;renderSpk();statusRefresh();ui()}
+// ---- proposals + live voting (server -> UI) ----
+const pRows={};document.querySelectorAll('.vr').forEach(b=>pRows[b.dataset.v]={b,p:b.querySelector('.vp'),f:b.querySelector('.vf')});
+function openProposal(o){if(!o)return;clearTimeout(propHideT);
+  const start=o.startsAt||nowS(),end=o.endsAt||(start+(o.duration||30)*1000);
+  prop={id:o.id,title:o.title||'Proposal',desc:o.description||'',start,end,dur:Math.max(1,(end-start)/1000),v:{y:o.yes|0,n:o.no|0,a:o.abstain|0},total:0,eligible:o.eligible|0,my:o.myVote||null,live:o.showLive!==undefined?!!o.showLive:HALL.settings.liveResults,closed:false};
+  prop.total=o.total!=null?o.total:prop.v.y+prop.v.n+prop.v.a;
+  $('pId').textContent=o.label||(o.id!=null?'#'+o.id:'');$('pT').textContent=prop.title;$('pD').textContent=prop.desc;$('pRes').className='';$('pRes').textContent='';
+  renderProp();$('dim').classList.add('on');$('prop').classList.add('on');
+  if(!o.silent){notify('Proposal Raised',prop.title);setTimeout(()=>notify('Vote Started','Voting closes in '+fmt((end-nowS())/1000)),1500)}}
+function renderProp(){if(!prop)return;const rem=prop.closed?0:Math.max(0,(prop.end-nowS())/1000),show=prop.live||prop.closed,t=Math.max(1,prop.total);
+  $('pCd').textContent=fmt(Math.ceil(rem));$('pBar').style.transform='scaleX('+(rem/prop.dur).toFixed(3)+')';
+  ['y','n','a'].forEach(k=>{const r=pRows[k],pc=prop.v[k]/t*100;r.p.textContent=show?(prop.total?Math.round(pc)+'%':'0%'):'—';r.f.style.width=(show&&prop.total?pc:0)+'%';
+    r.b.disabled=!seated||!!prop.my||prop.closed||!online();r.b.classList.toggle('sel',prop.my===k)});
+  $('pTot').textContent=prop.total+(prop.eligible?' / '+prop.eligible:'')+' votes';
+  $('pNote').textContent=prop.closed?'Voting closed':!seated?'Take a seat to vote':prop.my?'Your vote is recorded':(rem<=0?'Awaiting final result…':!show?'Results sealed until voting closes':'Choose one option')}
+function updateVotes(o){if(!prop||!o||(o.id!=null&&o.id!==prop.id))return;
+  if(o.yes!=null||o.no!=null||o.abstain!=null)prop.v={y:o.yes|0,n:o.no|0,a:o.abstain|0};
+  prop.total=o.total!=null?o.total:prop.v.y+prop.v.n+prop.v.a;if(o.eligible!=null)prop.eligible=o.eligible;if(o.myVote!==undefined)prop.my=o.myVote;renderProp()}
+function voteRejected(reason){if(!prop)return;prop.my=null;notify('Vote Not Counted',reason||'Your vote could not be recorded.');renderProp()}
+function closeProposal(o){if(!prop||prop.closed||(o&&o.id!=null&&o.id!==prop.id))return;
+  if(o&&(o.yes!=null||o.no!=null||o.abstain!=null||o.total!=null))updateVotes(Object.assign({id:prop.id},o));
+  prop.closed=true;const r=String((o&&o.result)||(prop.v.y>prop.v.n?'passed':'rejected')).toLowerCase(),pass=r==='passed'||r==='approved',res=$('pRes');
+  res.dataset.r=pass?'pass':'fail';res.textContent=pass?'PASSED':r==='rejected'||r==='failed'?'REJECTED':r.toUpperCase();res.className='on';renderProp();
+  notify('Vote Completed',prop.title+' · '+res.textContent.charAt(0)+res.textContent.slice(1).toLowerCase());
+  propHideT=setTimeout(()=>{$('prop').classList.remove('on');$('dim').classList.remove('on');setTimeout(()=>{if(prop&&prop.closed)prop=null},900)},3600)}
+function cancelProposal(){if(!prop)return;clearTimeout(propHideT);$('prop').classList.remove('on');$('dim').classList.remove('on');const p=prop;setTimeout(()=>{if(prop===p)prop=null},900)}
+function vote(k){if(!prop||!seated||prop.my||prop.closed||!online())return;prop.my=k;if(navigator.vibrate)navigator.vibrate(10);
+  emit('vote:cast',{proposalId:prop.id,choice:{y:'yes',n:'no',a:'abstain'}[k]});renderProp()}
+Object.keys(pRows).forEach(k=>pRows[k].b.addEventListener('click',()=>vote(k)));
+// ---- clock: refreshes timers only, no simulated activity ----
+setInterval(()=>{const now=Date.now();
+  if(curSpeaker())$('sTime').textContent=fmt(spkSecs());
+  if(prop&&!prop.closed)renderProp();
+  if(seated){ui();if(term.dataset.x==='1'&&!txOn&&floor!=='approved'&&now-lastAct>7000)setX(false)}},500);
+// ---- ceiling light ring reacts to whoever is transmitting ----
+function fx(dt){const k=Math.min(1,dt*3.5);boost+=((curSpeaker()?1:0)-boost)*k;
   ringFx.cores.forEach(m=>m.color.setRGB(1,.23+.42*boost,.19+.4*boost));ringFx.halos.forEach((m,i)=>m.opacity=(i?.07:.13)+(i?.1:.2)*boost);
   ringFx.lights.forEach(l=>l.intensity=.9+.7*boost);
   const sw=ringFx.sweep;sw.visible=boost>.02;if(sw.visible){sw.rotation.y-=dt*2.4;ringFx.sweepM.opacity=.9*boost}
   seatLight.intensity+=(glowT*3.4-seatLight.intensity)*Math.min(1,dt*6)}
-occSync();render();
-try{const t=sessionStorage.getItem(TK);if(t&&!admit(t,true))sessionStorage.removeItem(TK)}catch(e){}
+// ---- public integration API ----
+function init(c){c=c||{};
+  if(c.me){ME.id=c.me.id!=null?c.me.id:ME.id;ME.name=c.me.name||ME.name;ME.role=c.me.role||ME.role}
+  if(c.serverTime!=null)HALL.clock=c.serverTime-Date.now();
+  if(c.settings)Object.assign(HALL.settings,c.settings);
+  if(c.meetingStart!=null)HALL.meetingStart=c.meetingStart;
+  if(c.locked!=null)HALL.locked=!!c.locked;
+  if(c.session)setSession(c.session);
+  if(c.connection)setConnection(c.connection);
+  if(c.members)setMembers(c.members);
+  if(c.queue)setQueue(c.queue);
+  if(c.speaker!==undefined)setSpeaker(c.speaker);
+  if(c.proposal)openProposal(Object.assign({silent:true},c.proposal));
+  if(c.seat!=null){if(typeof c.seat==='number')restoreSeat(c.seat);else restoreSeat(c.seat.row,c.seat.col)}}
+function setConnection(o){o=o||{};if(o.state)HALL.conn.state=o.state;if(o.ping!==undefined)HALL.conn.ping=o.ping;applyConn();ui();renderProp()}
+window.GrandHall={version:'1.1',on,off,init,forceStop:()=>{stopTx()},
+  setConnection,setServerTime:t=>{HALL.clock=t-Date.now()},setMeetingStart:t=>{HALL.meetingStart=t;ui()},setSettings:o=>{Object.assign(HALL.settings,o||{})},
+  setSession,setLocked,endMeeting,
+  setMembers,upsertMember,removeMember,setMemberStatus,
+  setSpeaker,setQueue,grantFloor,revokeFloor,floorDenied,
+  rejectSeat,restoreSeat,
+  openProposal,updateVotes,closeProposal,cancelProposal,voteRejected,
+  notify,
+  get state(){return{seated,seat:seatInfo(mySeat),floor,transmitting:txOn,session:HALL.session,locked:HALL.locked,voice:{enabled:ivc,preset}}}};
+setSession('OPEN');applyConn();occSync();
 
 let last=performance.now();
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -629,4 +765,280 @@ let last=performance.now();
     if(tw.t>=1){const d=tw.done;tw=null;d()}}
   else apply();
   fx(dt);R.render(scene,cam);tags()})(performance.now());
+</script>
+<script>
+// ===== Grand Hall network layer: admission, live connection, voice (Opus over WebSocket), chair console =====
+// Talks to the Cloudflare Worker "grandhall". The 3D page above only displays state and emits events.
+(()=>{'use strict';
+const GH=window.GrandHall;if(!GH){console.error('GrandHall API missing');return}
+const HALL_API='https://grandhall.vssadam.workers.dev',HALL_WS=HALL_API.replace(/^http/,'ws')+'/ws',TK='gh_ticket';
+const $=id=>document.getElementById(id);
+const CODE_RE=/^VC\d{2}Q[1-4][0-9A-F]{4}\d{4}[0-9A-HJKMNP-TV-Z]{4}$/;
+const SES=['OPEN','COUNCIL','EMERGENCY','PRIVATE','ARCHIVE'];
+let ws=null,ticket=null,claims=null,retry=0,retryT=0,pingT=0,pingAt=0,refT=0,noRetry=false,everOpen=false,failOpen=0,admitted=false;
+let streaming=false,txWant=false,staff='',curProp=null,gotWelcome=false,lastSpeaker=null,ended=false;
+let S0={mode:'open',session:'OPEN',locked:false,ended:false,queue:[],grant:null,speaker:null,members:[],prop:null,hist:[]},meS={floor:'idle',vote:null,seat:null};
+const prevM=new Map();
+const online=()=>!!ws&&ws.readyState===1;
+const send=o=>{if(online()){ws.send(typeof o==='string'?o:JSON.stringify(o));return true}return false};
+const b64j=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const parseTicket=t=>{try{const p=b64j(String(t).split('.')[1]);if(!p||!p.sub||typeof p.exp!=='number'||p.exp<Date.now()/1000+5)return null;return p}catch(e){return null}};
+const roleLabel=r=>r==='m'?'Chair':r==='p'?'Proposer':'Member';
+
+// ---------------- audio ----------------
+let AC=null,nextT=0;
+const CAN_ENC=typeof AudioEncoder!=='undefined'&&typeof AudioData!=='undefined',CAN_DEC=typeof AudioDecoder!=='undefined'&&typeof EncodedAudioChunk!=='undefined';
+function ensureAC(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C({latencyHint:'interactive',sampleRate:48000})}catch(e){AC=new C({latencyHint:'interactive'})}}
+  if(AC.state==='suspended')AC.resume();return AC}
+addEventListener('pointerdown',ensureAC,true);
+function schedule(f,rate){const c=AC;if(!c||c.state!=='running'||!f.length)return;const b=c.createBuffer(1,f.length,rate);b.copyToChannel(f,0);
+  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(nextT<c.currentTime+.02)nextT=c.currentTime+.14;s.start(nextT);nextT+=b.duration}
+function playPcm(u8){const n=u8.length&~1;if(n<2)return;const i16=new Int16Array(u8.buffer.slice(u8.byteOffset,u8.byteOffset+n)),f=new Float32Array(i16.length);for(let i=0;i<i16.length;i++)f[i]=i16[i]/32768;schedule(f,16000)}
+let dec=null,dts=0,warnedDec=false;
+function playOpus(u8){if(!CAN_DEC){if(!warnedDec){warnedDec=true;GH.notify('Cannot play voice','This browser cannot decode the hall audio. Update your browser to hear speakers.')}return}
+  try{if(!dec){dec=new AudioDecoder({output:ad=>{try{const f=new Float32Array(ad.numberOfFrames);ad.copyTo(f,{planeIndex:0,format:'f32-planar'});schedule(f,ad.sampleRate)}catch(e){}finally{ad.close()}},error:()=>{dec=null}});dec.configure({codec:'opus',sampleRate:48000,numberOfChannels:1})}
+    dec.decode(new EncodedAudioChunk({type:'key',timestamp:dts,data:u8}));dts+=20000}catch(e){dec=null}}
+function onAudio(buf){if(!(buf instanceof ArrayBuffer)||buf.byteLength<4)return;const u=new Uint8Array(buf);if(u[0]!==1)return;let o=1;
+  while(o+2<=u.length){const n=(u[o]<<8)|u[o+1];o+=2;if(n<2||o+n>u.length)break;const codec=u[o],p=u.subarray(o+1,o+n);o+=n;if(codec===1)playOpus(p);else if(codec===0)playPcm(p)}}
+function resetPlayback(){nextT=0;if(dec){try{dec.close()}catch(e){}dec=null}dts=0}
+const WK=`class P extends AudioWorkletProcessor{constructor(){super();this.r=1;this.g=0;this.m=0;this.W=Math.round(sampleRate*.05);this.b=new Float32Array(this.W*2+8);this.w=0;this.p=0;this.t=0;this.s=0;this.c=0;this.d=0;this.o=new Int16Array(640);this.k=0;this.f=new Float32Array(960);this.j=0;this.port.onmessage=e=>{this.r=e.data.r;this.g=e.data.g;this.m=e.data.m|0}}
+rd(d){const n=this.b.length;let x=this.w-d;while(x<0)x+=n;const i=Math.floor(x),f=x-i;return this.b[i%n]*(1-f)+this.b[(i+1)%n]*f}
+process(I){const x=I[0]&&I[0][0];if(!x)return true;const n=this.b.length,W=this.W,st=sampleRate/16000;
+for(let i=0;i<x.length;i++){this.b[this.w]=x[i];this.w=(this.w+1)%n;
+this.p+=(1-this.r)/W;this.p-=Math.floor(this.p);
+const q=(this.p+.5)%1,g1=.5-.5*Math.cos(6.2832*this.p),g2=.5-.5*Math.cos(6.2832*q);
+let y=this.rd(this.p*W+1)*g1+this.rd(q*W+1)*g2;
+if(this.g){this.t+=1/sampleRate;y*=1-this.g+this.g*Math.sin(6.2832*55*this.t)}
+if(this.m){const v=Math.max(-1,Math.min(1,y*1.2));this.f[this.j++]=v;if(this.j===960){this.port.postMessage(this.f.buffer.slice(0));this.j=0}}
+else{this.s+=y;this.c++;this.d+=1;if(this.d>=st){this.d-=st;let v=this.s/this.c;this.s=0;this.c=0;v=Math.max(-1,Math.min(1,v*1.2));this.o[this.k++]=v*32767;if(this.k===640){this.port.postMessage(this.o.buffer.slice(0));this.k=0}}}}
+return true}}registerProcessor('hall-cap',P)`;
+const mic={ok:false,pend:null,mod:false,stream:null,src:null,wk:null,nodes:[],opus:false};
+let enc=null,ets=0;
+async function makeEncoder(){if(!CAN_ENC||!AC||AC.sampleRate!==48000)return null;const cfg={codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:24000};
+  try{const s=await AudioEncoder.isConfigSupported(cfg);if(!s.supported)return null;
+    const e=new AudioEncoder({output:ch=>{if(!streaming||!online())return;const u=new Uint8Array(1+ch.byteLength);u[0]=1;ch.copyTo(u.subarray(1));ws.send(u.buffer)},error:()=>{enc=null;mic.opus=false}});e.configure(cfg);return e}catch(e){return null}}
+async function prepMic(){
+  if(mic.ok)return;if(mic.pend)return mic.pend;
+  mic.pend=(async()=>{try{
+    const c=ensureAC();if(!c||!navigator.mediaDevices||!c.audioWorklet)throw 0;await c.resume();
+    if(!mic.mod){await c.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'application/javascript'})));mic.mod=true}
+    mic.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    mic.src=c.createMediaStreamSource(mic.stream);
+    mic.wk=new AudioWorkletNode(c,'hall-cap',{numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:'explicit'});
+    enc=await makeEncoder();mic.opus=!!enc;
+    mic.wk.port.onmessage=e=>{if(!streaming||!online())return;
+      if(mic.opus&&enc){try{const f=new Float32Array(e.data);enc.encode(new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:f.length,numberOfChannels:1,timestamp:ets,data:f}));ets+=20000}catch(x){mic.opus=false}}
+      else if(!mic.opus){const b=new Uint8Array(e.data),u=new Uint8Array(1+b.length);u[0]=0;u.set(b,1);ws.send(u.buffer)}};
+    const z=c.createGain();z.gain.value=0;mic.wk.connect(z);z.connect(c.destination);
+    mic.ok=true;applyVoice();if(!GH.state.seated)killMic();
+  }catch(err){killMic();GH.notify('Microphone unavailable','Allow microphone access to speak.')}mic.pend=null})();return mic.pend}
+function killMic(){mic.ok=false;streaming=false;try{mic.stream&&mic.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  [mic.src,mic.wk,...mic.nodes].forEach(n=>{try{n&&n.disconnect()}catch(e){}});mic.stream=mic.src=mic.wk=null;mic.nodes=[];if(enc){try{enc.close()}catch(e){}enc=null}}
+function applyVoice(){if(!mic.ok)return;const c=AC,v=GH.state.voice||{enabled:false},p=v.enabled?v.preset:'';
+  mic.nodes.forEach(n=>{try{n.disconnect()}catch(e){}});mic.nodes=[];try{mic.src.disconnect()}catch(e){}
+  const P={Operator:[1,0],Council:[.76,0],Cipher:[.93,1],Echo:[1,0]}[p]||[1,0],S=mic.src,W=mic.wk,bq=(t,f,g)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;if(g)b.gain.value=g;return b};
+  W.port.postMessage({r:P[0],g:P[1],m:mic.opus?1:0});
+  if(p==='Operator'){const h=bq('highpass',450),l=bq('lowpass',2800);S.connect(h);h.connect(l);l.connect(W);mic.nodes=[h,l]}
+  else if(p==='Council'){const l=bq('lowshelf',220,7);S.connect(l);l.connect(W);mic.nodes=[l]}
+  else if(p==='Echo'){const d=c.createDelay(1),f=c.createGain(),w=c.createGain();d.delayTime.value=.24;f.gain.value=.38;w.gain.value=.5;S.connect(W);S.connect(d);d.connect(f);f.connect(d);d.connect(w);w.connect(W);mic.nodes=[d,f,w]}
+  else S.connect(W)}
+
+// ---------------- helpers: server state -> page ----------------
+const nameOf=id=>{const m=S0.members.find(x=>x.id===id);return m?m.name:'Member'};
+function applyMembers(list,first){
+  const cur=new Map(list.map(m=>[m.id,m]));
+  if(first){GH.setMembers(list)}
+  else{cur.forEach((m,id)=>{const o=prevM.get(id);if(!o||o.seat!==m.seat||o.status!==m.status||o.name!==m.name||o.role!==m.role)GH.upsertMember({id,name:m.name,role:m.role,status:m.status,seat:m.seat,silent:!!o&&o.seat===m.seat})});
+    prevM.forEach((m,id)=>{if(!cur.has(id))GH.removeMember(id)})}
+  prevM.clear();cur.forEach((m,id)=>prevM.set(id,{seat:m.seat,status:m.status,name:m.name,role:m.role}))}
+function applyProp(p,first){
+  if(!p||p.status==='open'&&!p){return}
+  if(p.status==='open'){
+    if(!curProp||curProp.id!==p.id||curProp.status!=='open'){curProp={id:p.id,status:'open'};GH.openProposal({id:p.id,label:'#'+p.id,title:p.title,description:p.description,startsAt:p.startsAt,endsAt:p.endsAt,showLive:p.showLive,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,eligible:p.eligible,myVote:null,silent:first})}
+    else GH.updateVotes({id:p.id,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,eligible:p.eligible})}
+  else if(curProp&&curProp.id===p.id&&curProp.status==='open'){curProp={id:p.id,status:'closed'};GH.closeProposal({id:p.id,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,result:p.result||'closed'})}}
+function dropProp(){if(curProp&&curProp.status==='open'){GH.cancelProposal()}curProp=null}
+function onState(d,first){
+  S0={mode:d.mode,session:d.session,locked:!!d.locked,ended:!!d.ended,queue:d.queue||[],grant:d.grant,speaker:d.speaker,members:d.members||[],prop:d.prop,hist:d.hist||[]};
+  if(d.now)GH.setServerTime(d.now);
+  if(d.meetingStart!==undefined)GH.setMeetingStart(d.meetingStart);
+  if(SES.includes(d.session))GH.setSession(d.session);
+  GH.setLocked(!!d.locked);
+  applyMembers(S0.members,first);
+  GH.setQueue(S0.queue);
+  const sp=d.speaker,spId=sp?sp.id:null;
+  if(spId!==lastSpeaker){resetPlayback();lastSpeaker=spId}
+  GH.setSpeaker(sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null);
+  applyProp(d.prop,first);
+  agRender()}
+function onMe(m){
+  const was=meS;meS=m;const st=GH.state;
+  if(m.seat!=null&&!st.seat&&!st.transmitting){GH.restoreSeat(m.seat)}
+  else if(m.seat==null&&st.seat&&gotWelcome){GH.rejectSeat('Your seat was released.')}
+  if(m.floor==='approved'&&st.floor!=='approved')GH.grantFloor({expiresAt:m.grantExp});
+  else if(m.floor==='idle'&&st.floor==='approved'&&!st.transmitting)GH.revokeFloor({silent:true});
+  if(curProp&&curProp.status==='open'&&m.vote!==was.vote)GH.updateVotes({id:curProp.id,myVote:m.vote||null});
+  agRender()}
+function onWelcome(w){
+  gotWelcome=true;ended=false;
+  const my=w.me||{};meS=my;
+  staff=claims.role==='m'||claims.role==='p'?claims.role:'';
+  const s=w.state,sp=s.speaker;lastSpeaker=sp?sp.id:null;curProp=null;
+  S0={mode:s.mode,session:s.session,locked:!!s.locked,ended:!!s.ended,queue:s.queue||[],grant:s.grant,speaker:sp,members:s.members||[],prop:s.prop,hist:s.hist||[]};
+  prevM.clear();S0.members.forEach(m=>prevM.set(m.id,{seat:m.seat,status:m.status,name:m.name,role:m.role}));
+  const open=s.prop&&s.prop.status==='open'?Object.assign({silent:true,label:'#'+s.prop.id,myVote:my.vote||null},s.prop):null;
+  if(open)curProp={id:s.prop.id,status:'open'};
+  GH.init({me:{id:claims.sub,name:claims.name,role:roleLabel(claims.role)},serverTime:w.serverTime,meetingStart:s.meetingStart,locked:!!s.locked,session:SES.includes(s.session)?s.session:'OPEN',
+    connection:{state:'connected',ping:null},members:S0.members,queue:S0.queue,speaker:sp?{id:sp.id,name:sp.name,role:sp.role,startedAt:sp.startedAt}:null,proposal:open,seat:my.seat!=null?my.seat:undefined});
+  if(my.floor==='approved')GH.grantFloor({expiresAt:my.grantExp});
+  // the page thinks it holds a seat but the server released it (grace period ran out): try to take it back
+  const st=GH.state;if(st.seat&&my.seat==null&&st.seat.index!=null)send({t:'sit',seat:st.seat.index});
+  $('bAg').classList.toggle('hide',!staff);agRender()}
+
+// ---------------- connection ----------------
+function connect(){
+  if(!ticket||noRetry)return;clearTimeout(retryT);
+  GH.setConnection({state:everOpen?'offline':'connecting'});
+  let sock;try{sock=new WebSocket(HALL_WS,['hall.v1','auth.'+ticket])}catch(e){return}
+  ws=sock;sock.binaryType='arraybuffer';let opened=false;
+  sock.onopen=()=>{opened=true;everOpen=true;failOpen=0;const was=retry;retry=0;clearInterval(pingT);
+    pingT=setInterval(()=>{if(sock.readyState===1){pingAt=performance.now();sock.send('ping')}},15000);pingAt=performance.now();sock.send('ping');
+    if(was>0)GH.notify('Reconnected','You are back in the hall.')};
+  sock.onmessage=e=>{
+    if(typeof e.data!=='string'){onAudio(e.data);return}
+    if(e.data==='pong'){GH.setConnection({state:'connected',ping:performance.now()-pingAt});return}
+    let d;try{d=JSON.parse(e.data)}catch(_){return}
+    switch(d.t){
+      case'welcome':onWelcome(d);break;
+      case'state':onState(d,false);break;
+      case'me':onMe(d);break;
+      case'ok':streaming=!!txWant;if(!txWant)send({t:'ptt',on:false});break;
+      case'busy':case'denied':streaming=false;txWant=false;if(GH.state.transmitting)GH.forceStop();GH.floorDenied(d.msg);break;
+      case'stop':streaming=false;txWant=false;if(GH.state.transmitting)GH.forceStop();if(d.msg)GH.notify('Floor released',d.msg);break;
+      case'ended':ended=true;GH.endMeeting({reason:d.msg});break;
+      case'err':onErr(d);break}};
+  sock.onclose=ev=>{if(ws!==sock)return;clearInterval(pingT);streaming=false;txWant=false;if(GH.state.transmitting)GH.forceStop();
+    if(ev.code===4401||ev.code===4403){leaveHall('Your session has ended. Enter your code again.');return}
+    if(ev.code===4402){leaveHall('You have been removed from the hall.');return}
+    if(noRetry)return;
+    GH.setConnection({state:'offline',ping:null});if(everOpen&&retry===0)GH.notify('Connection lost','Reconnecting…');
+    if(!opened&&++failOpen>=3){failOpen=0;refreshTicket(true).then(ok=>{if(ok===false)leaveHall('Your session has ended. Enter your code again.');else scheduleRetry()});return}
+    scheduleRetry()}}
+function scheduleRetry(){retryT=setTimeout(connect,Math.min(8000,700*Math.pow(2,retry++))+Math.random()*1000)}
+function onErr(d){const c=d.code,m=d.msg||'';
+  if(c==='seat'||c==='locked'||c==='private'||c==='ended')GH.rejectSeat(m);
+  else if(c==='vote')GH.voteRejected(m);
+  else if(c==='replaced'){noRetry=true;leaveHall(m||'You entered the hall from another device.')}
+  else if(c==='busy'){GH.notify('Hall busy',m)}
+  else GH.notify('Notice',m)}
+function leaveHall(msg){noRetry=true;clearTimeout(retryT);clearTimeout(refT);clearInterval(pingT);const s=ws;ws=null;try{s&&s.close()}catch(e){}
+  admitted=false;ticket=null;claims=null;gotWelcome=false;everOpen=false;streaming=false;txWant=false;killMic();resetPlayback();
+  try{sessionStorage.removeItem(TK)}catch(e){}
+  if(GH.state.seated)GH.rejectSeat('');
+  GH.setSpeaker(null);GH.setQueue([]);GH.setMembers([]);prevM.clear();dropProp();GH.setLocked(false);GH.setSession('OPEN');
+  $('bAg').classList.add('hide');$('ag').classList.remove('on');
+  $('gate').classList.remove('off');$('gErr').textContent=msg||'';$('gBtn').disabled=false}
+async function refreshTicket(){
+  if(!ticket)return false;
+  try{const r=await fetch(HALL_API+'/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})});
+    if(r.status===401||r.status===403)return false;const j=await r.json();
+    if(j&&j.ok&&j.ticket){const c=parseTicket(j.ticket);if(!c)return null;ticket=j.ticket;claims=c;try{sessionStorage.setItem(TK,ticket)}catch(e){}if(online())send({t:'auth',token:ticket});planRefresh();return true}}catch(e){}
+  return null}
+function planRefresh(){clearTimeout(refT);if(!claims)return;const ms=Math.max(30000,(claims.exp-Date.now()/1000-15*60)*1000);
+  refT=setTimeout(async function tick(){const ok=await refreshTicket();if(ok===false)leaveHall('Your session has ended. Enter your code again.');else if(ok===null&&claims&&claims.exp>Date.now()/1000)refT=setTimeout(tick,60000)},ms)}
+function admit(t,silent){
+  const c=parseTicket(t);if(!c)return false;
+  ticket=t;claims=c;admitted=true;noRetry=false;retry=0;failOpen=0;everOpen=false;
+  try{sessionStorage.setItem(TK,t)}catch(e){}
+  $('gate').classList.add('off');$('gCode').value='';$('gErr').textContent='';
+  if(!silent)GH.notify('Welcome, '+c.name,'You are in the hall. Tap a seat to take part.');
+  planRefresh();connect();return true}
+
+// ---------------- admission gate ----------------
+$('gate').addEventListener('keydown',e=>e.stopPropagation());
+$('gForm').addEventListener('submit',async e=>{e.preventDefault();ensureAC();
+  const raw=$('gCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),err=$('gErr'),btn=$('gBtn');
+  if(!CODE_RE.test(raw)){err.textContent='Enter your full member code.';return}
+  const code=raw.slice(0,2)+'-'+raw.slice(2,6)+'-'+raw.slice(6,10)+'-'+raw.slice(10,14)+'-'+raw.slice(14);
+  err.textContent='';btn.disabled=true;btn.textContent='VERIFYING…';
+  try{const r=await fetch(HALL_API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})}),j=await r.json();
+    if(j&&j.ok&&j.ticket&&admit(j.ticket)){}else err.textContent=(j&&j.error)||'Access denied.'}
+  catch(x){err.textContent='The hall cannot be reached. Try again shortly.'}
+  btn.disabled=false;btn.textContent='ADMIT'});
+
+// ---------------- page events -> server ----------------
+const CH={yes:'y',no:'n',abstain:'a'};
+GH.on('seat:request',s=>{if(!send({t:'sit',seat:s.index}))GH.rejectSeat('Not connected to the hall.');else prepMic()});
+GH.on('seat:change',e=>{if(e.to&&!send({t:'sit',seat:e.to.index}))GH.rejectSeat('Not connected to the hall.')});
+GH.on('seat:leave',()=>{send({t:'leave'});killMic()});
+GH.on('floor:request',()=>{if(!send({t:'floor',a:'request'}))GH.floorDenied('Not connected to the hall.');else prepMic()});
+GH.on('floor:cancel',()=>send({t:'floor',a:'cancel'}));
+GH.on('floor:yield',()=>send({t:'floor',a:'yield'}));
+GH.on('transmit:start',async()=>{
+  txWant=true;streaming=false;ensureAC();
+  if(!mic.ok){await prepMic()}
+  if(!mic.ok||!txWant){if(txWant){txWant=false;if(GH.state.transmitting)GH.forceStop()}return}
+  if(!send({t:'ptt',on:true,codec:mic.opus?'opus':'pcm'})){txWant=false;GH.forceStop();GH.notify('Offline','Reconnecting to the hall…')}});
+GH.on('transmit:stop',()=>{const was=txWant;txWant=false;streaming=false;if(was||meS.floor==='speaking'||GH.state.floor==='approved'){send({t:'ptt',on:false});GH.revokeFloor({silent:true})}});
+GH.on('voice:change',v=>{applyVoice();send({t:'voice',enabled:!!v.enabled,preset:v.preset})});
+GH.on('vote:cast',v=>{if(!send({t:'vote',pid:v.proposalId,v:CH[v.choice]}))GH.voteRejected('Not connected to the hall.')});
+
+// ---------------- chair / proposer console ----------------
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MODEL={open:'Open floor',queue:'Queue',moderated:'Moderated'},SESL={OPEN:'Open',COUNCIL:'Council',EMERGENCY:'Emergency',PRIVATE:'Private',ARCHIVE:'Archive'};
+let endArm=0,formDur=30,formLive=true;
+function agBtn(label,act,data,cls){const b=el('button','agb'+(cls?' '+cls:''),label);b.dataset.act=act;if(data)for(const k in data)b.dataset[k]=data[k];return b}
+function agRender(){
+  const p=$('ag');if(!staff||!p.classList.contains('on')){$('bAg').classList.toggle('has',!!(S0.prop&&S0.prop.status==='open'));return}
+  const b=$('agBody'),isM=staff==='m',keep=b.scrollTop;b.textContent='';$('agRole').textContent=isM?'Chair':'Proposer';
+  if(isM){
+    const f=el('div','ags');f.appendChild(el('h3',0,'Session'));const r=el('div','agr');
+    SES.forEach(k=>r.appendChild(agBtn(SESL[k],'session',{v:k},S0.session===k?'on':'')));f.appendChild(r);
+    f.appendChild(el('h3',0,'Floor · '+MODEL[S0.mode]));const r2=el('div','agr');
+    ['open','queue','moderated'].forEach(k=>r2.appendChild(agBtn(MODEL[k],'mode',{v:k},S0.mode===k?'on':'')));f.appendChild(r2);
+    const r3=el('div','agr');r3.appendChild(agBtn(S0.locked?'Unlock meeting':'Lock meeting','lock',null,S0.locked?'on':''));
+    if(S0.speaker)r3.appendChild(agBtn('Release floor','release',null,'red'));
+    r3.appendChild(S0.ended?agBtn('Start new meeting','start',null):agBtn(endArm>Date.now()?'Tap again to end':'End meeting','end',null,'red'));f.appendChild(r3);
+    $('agBody').appendChild(f);
+    const q=el('div','ags');q.appendChild(el('h3',0,'Hands raised'));
+    if(!S0.queue.length)q.appendChild(el('p',0,'No hands raised.'));
+    S0.queue.forEach((x,i)=>{const row=el('div','agq');row.appendChild(el('i',0,String(i+1)));row.appendChild(el('span',0,nameOf(x.id)));
+      if(S0.mode==='moderated')row.appendChild(agBtn('Give floor','grant',{id:x.id}));q.appendChild(row)});
+    if(S0.grant)q.appendChild(el('p',0,'Floor granted to '+nameOf(S0.grant.id)+'.'));
+    b.appendChild(q);
+    const ml=el('div','ags');ml.appendChild(el('h3',0,'Seated members ('+S0.members.length+')'));
+    S0.members.forEach(m=>{const row=el('div','agq');row.appendChild(el('span',0,m.name+(m.role!=='Member'?' · '+m.role:'')+(m.status!=='ONLINE'?' · '+m.status.toLowerCase():'')));
+      if(S0.mode==='moderated'||S0.session==='EMERGENCY')row.appendChild(agBtn('Floor','grant',{id:m.id}));
+      row.appendChild(agBtn(m.status==='MUTED'?'Unmute':'Mute','mute',{id:m.id,on:m.status==='MUTED'?'0':'1'}));ml.appendChild(row)});
+    if(!S0.members.length)ml.appendChild(el('p',0,'Nobody is seated.'));b.appendChild(ml)}
+  const m=el('div','ags');m.appendChild(el('h3',0,'Motion'));const pr=S0.prop;
+  if(!pr)m.appendChild(el('p',0,'No motion before the hall.'));
+  else{m.appendChild(el('div','agm',pr.title));if(pr.description)m.appendChild(el('div','agd',pr.description));
+    const tot=pr.total;m.appendChild(el('div','agc',(pr.status==='open'?'Open · ':'Closed · '+String(pr.result||'').toUpperCase()+' · ')+tot+' of '+pr.eligible+' voted'+(pr.yes!=null?' · Yes '+pr.yes+' · No '+pr.no+' · Abstain '+pr.abstain:' · results sealed')+' · by '+pr.by));
+    if(pr.status==='open')m.appendChild(agBtn('Close vote','close',{id:pr.id},'red'))}
+  b.appendChild(m);
+  if(S0.hist.length){const h=el('div','ags');h.appendChild(el('h3',0,'Earlier motions'));S0.hist.slice().reverse().forEach(x=>h.appendChild(el('div','agh2',x.title+' — '+String(x.result||'closed').toUpperCase()+' ('+x.yes+'/'+x.no+'/'+x.abstain+')')));b.appendChild(h)}
+  $('agForm').classList.toggle('hide',!!(pr&&pr.status==='open')||S0.ended||S0.session==='ARCHIVE');
+  $('bAg').classList.toggle('has',!!(pr&&pr.status==='open'));b.scrollTop=keep}
+function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);$('bAg').setAttribute('aria-expanded',on);if(on)agRender()}
+$('bAg').onclick=()=>agToggle();$('agX').onclick=()=>agToggle(false);
+$('ag').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')agToggle(false)});
+$('ag').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
+  if(a==='session')send({t:'session',k:d.v});else if(a==='mode')send({t:'mode',mode:d.v});
+  else if(a==='lock')send({t:'lock',on:!S0.locked});else if(a==='release')send({t:'release'});
+  else if(a==='grant')send({t:'grant',id:d.id});else if(a==='mute')send({t:'mute',id:d.id,on:d.on==='1'});
+  else if(a==='close')send({t:'close',pid:+d.id});else if(a==='start')send({t:'start'});
+  else if(a==='end'){if(endArm>Date.now()){endArm=0;send({t:'end'})}else{endArm=Date.now()+4000;agRender();setTimeout(agRender,4100)}}
+  else if(a==='dur'){formDur=+d.v;$('agForm').querySelectorAll('[data-act=dur]').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(a==='res'){formLive=d.v==='live';$('agForm').querySelectorAll('[data-act=res]').forEach(x=>x.classList.toggle('on',x===b))}});
+$('agForm').addEventListener('submit',e=>{e.preventDefault();const t=$('agT').value.trim();if(t.length<3){GH.notify('Motion','Give the motion a title.');return}
+  if(send({t:'propose',title:t,body:$('agD').value.trim(),dur:formDur,live:formLive})){$('agT').value='';$('agD').value=''}});
+$('agDur').innerHTML=[15,30,60,120,300].map(s=>'<button type="button" class="agb'+(s===30?' on':'')+'" data-act="dur" data-v="'+s+'">'+(s<60?s+'s':s/60+'m')+'</button>').join('');
+$('agRes').innerHTML='<button type="button" class="agb on" data-act="res" data-v="live">Live results</button><button type="button" class="agb" data-act="res" data-v="sealed">Sealed until close</button>';
+setInterval(()=>{if($('ag').classList.contains('on')&&S0.prop&&S0.prop.status==='open')agRender()},2000);
+
+// ---------------- start ----------------
+try{const t=sessionStorage.getItem(TK);if(t&&!admit(t,true))sessionStorage.removeItem(TK)}catch(e){}
+window.__GH_NET={get ws(){return ws}};
+})();
 </script></body></html>
