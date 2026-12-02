@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OfKHw4txt9o83vZS8QuZM5WWVx8EA6XK7g1ihVAQ/M=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OfKHw4txt9o83vZS8QuZM5WWVx8EA6XK7g1ihVAQ/M=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark">
@@ -1364,4 +1364,27 @@ const sync=()=>{tChair.classList.toggle('hide',bAg.classList.contains('hide'));t
 new MutationObserver(sync).observe(bAg,{attributes:true,attributeFilter:['class']});
 sync();paint();
 })();
-</script></body></html>
+</script><script>
+// ===== gh-sentinel: reports tampering from this page to the hall backend (-> Xiiiminiapp Security tab) =====
+// The backend is the authority: it decides points, review, lock and ban. This script only reports what the browser can see.
+(()=>{'use strict';
+try{if(window.top!==window.self){const ao=location.ancestorOrigins;
+  if(ao&&ao.length){let ok=false;for(let i=0;i<ao.length;i++)if(/^https:\/\/([a-z0-9-]+\.)*telegram\.(org|me)$/.test(ao[i]))ok=true;
+    if(!ok){document.documentElement.style.display='none';try{window.stop()}catch(e){}return}}}}catch(e){}
+const pend=new Map();let tries=0;
+const queue=(reason,ev)=>{if(!pend.has(reason))pend.set(reason,ev||{})};
+const flush=()=>{if(!pend.size)return;const n=window.__GH_NET,w=n&&n.ws;if(!w||w.readyState!==1||!window.__GH_ME||!window.__GH_ME())return;
+  for(const [r,ev] of [...pend]){try{w.send(JSON.stringify({t:'sec',reason:r,evidence:ev}));pend.delete(r)}catch(e){}}};
+setInterval(()=>{flush();if(!pend.size)tries=0;else if(++tries>200)pend.clear()},3000);
+const origin=u=>{try{return new URL(u).origin}catch(e){return String(u).slice(0,40)}};
+document.addEventListener('securitypolicyviolation',e=>{
+  const d=String(e.violatedDirective||''),b=String(e.blockedURI||'');
+  if(d.indexOf('connect-src')===0)queue('integrity_failed',{why:'blocked connection',directive:d,to:origin(b)});
+  else if(d.indexOf('script-src')===0&&(b==='inline'||b==='eval'))queue('integrity_failed',{why:'blocked '+b+' script',directive:d})});
+const desk=()=>{try{return matchMedia('(pointer:fine)').matches}catch(e){return false}};
+const dt=()=>{if(!desk()||!document.body||document.getElementById('gate')&&!document.getElementById('gate').classList.contains('off'))return;
+  if(Math.max(outerWidth-innerWidth,outerHeight-innerHeight)>200)queue('devtools_open',{w:innerWidth,h:innerHeight,ow:outerWidth,oh:outerHeight})};
+addEventListener('resize',dt);setInterval(dt,5000);
+})();
+</script>
+</body></html>

@@ -26,6 +26,17 @@ On joining, each member gets a digital card (name, role, seat, join time, Counci
 
 ## Security notes
 
+- **Tamper reports.** A small sentinel script reports to the hall backend when the page sees a blocked connection or blocked
+  inline/eval script (`integrity_failed`) or developer tools opening on desktop (`devtools_open`, logged only, 0 points). The backend also
+  inspects every message the page sends and raises events for ones the real page can never send (forged tickets, chair commands from
+  non-chairs, hot seats without Council, out-of-range values, floods, audio without the floor). Every event goes into the same
+  engine as the member portal (`security_log`), tagged `surface: grandhall`, and shows up in the **Security** tab of the Xiiiminiapp
+  (filter chip *Grand Hall*). Same points, same review and lock thresholds, same Lock / Ban / Unlock controls.
+- **Lock and ban apply inside the hall.** Locked or banned members are refused at the door and when their ticket refreshes. When the
+  founder locks or bans from the Security tab, the member is also removed from the live hall at once.
+- A report from the page alone can never lock anyone: client reports are capped per day and a lock needs at least one server-verified event.
+- Framing is blocked unless the parent is Telegram (best effort; see the header note below).
+
 - Strict Content-Security-Policy (meta tag): `default-src 'none'`; scripts only by SHA-256 hash of the
   three inline scripts plus `cdnjs.cloudflare.com` (three.js); network only to the hall worker.
   No inline event handlers, no `eval`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`,
