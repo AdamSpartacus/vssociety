@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8MhCi5g/q9LX6kRQfyc8lEXSVLpcB4OoKuvsNHFjV+I=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8MhCi5g/q9LX6kRQfyc8lEXSVLpcB4OoKuvsNHFjV+I=' 'sha256-cmbj25qBvgcazVhlAaRONVvS8Wx69pPAt9QWTEyaC2w=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark">
@@ -376,6 +376,25 @@ body.nc .s.hot{opacity:.4}
 @media (min-width:900px) and (min-height:520px){#pcp{left:auto;right:calc(var(--sar) + var(--gap));transform:translateY(14px)}#pcp.on{transform:none}}
 @media (max-height:520px){#pcp{left:auto;right:calc(var(--sar) + var(--gap));bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 8px);transform:translateY(14px);max-height:calc(100vh - var(--tabh) - 30px);overflow:auto}#pcp.on{transform:none}}
 @media (prefers-reduced-motion:reduce){#pcp{transition:none}}
+
+#mb{position:fixed;left:calc(var(--sal) + var(--gap));top:calc(var(--sat) + var(--gap) + 94px);z-index:6;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:99px;font:600 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#eceef5;cursor:pointer}
+#mb i{width:7px;height:7px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0}
+#mem{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 10px);width:min(460px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));max-height:min(56vh,calc(100dvh - var(--sat) - var(--sab) - var(--tabh) - 90px));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px;padding:14px;display:none}
+#mem.on{display:block}
+#mem .mh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#mem .mh b{font:700 11px var(--sans);letter-spacing:.2em;color:#fff}
+#mem .mh span{flex:1;font:500 11px var(--sans);color:var(--dim)}
+#mem .mh button{background:none;border:0;color:var(--dim);font-size:15px;padding:4px 8px}
+#mem .mr{display:flex;align-items:center;gap:8px;padding:9px 4px;border-top:1px solid var(--line);font:500 13px var(--sans);color:#eceef5}
+#mem .mr i{width:7px;height:7px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0;flex:none}
+#mem .mr.off{opacity:.5}#mem .mr.off i{background:#777;box-shadow:none}
+#mem .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#mem .md{color:var(--dim)}
+#mem .mt{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+#mem .mt[data-r=Council],#mem .mt[data-r=Chair]{color:#ff8e88}
+#mem .mt[data-r=Curator],#mem .mt[data-r=Proposer]{color:#e8d9a8}
+#mem .mx2{margin-left:auto;font:500 10px var(--sans);letter-spacing:.08em;color:var(--dim)}
+#mem p.me{margin:8px 4px 0;font:500 12px var(--sans);color:var(--dim)}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Interactive 3D view of the Grand Hall"></canvas>
 <div id="msg" role="alert"></div>
@@ -388,6 +407,8 @@ body.nc .s.hot{opacity:.4}
 <div id="map"></div>
 <div id="tags" aria-hidden="true"></div>
 <div id="ses" class="glass" data-k="OPEN" role="status"><i></i><span id="sesL">OPEN SESSION</span></div>
+<button id="mb" class="glass hide" type="button" aria-expanded="false" aria-controls="mem"><i></i><span id="mbL">0 online</span></button>
+<div id="mem" class="glass" role="dialog" aria-label="Members in the hall"><div class="mh"><b>MEMBERS</b><span id="mhC"></span><button id="mx" type="button" aria-label="Close">&#10005;</button></div><div id="mBody"></div></div>
 <div id="spk" class="glass" role="status" aria-live="polite">
   <div class="sr1"><i class="pls"></i><span id="sName">—</span></div>
   <div class="sr2"><span id="sRole">Member</span>·<b id="sSt">TRANSMITTING</b></div>
@@ -1128,12 +1149,12 @@ function applyProp(p,first){
   else if(curProp&&curProp.id===p.id&&curProp.status==='open'){curProp={id:p.id,status:'closed'};GH.closeProposal({id:p.id,yes:p.yes,no:p.no,abstain:p.abstain,total:p.total,result:p.result||'closed'})}}
 function dropProp(){if(curProp&&curProp.status==='open'){GH.cancelProposal()}curProp=null}
 function onState(d,first){
-  S0={mode:d.mode,session:d.session,locked:!!d.locked,ended:!!d.ended,queue:d.queue||[],grant:d.grant,speaker:d.speaker,members:d.members||[],prop:d.prop,hist:d.hist||[]};
+  S0={mode:d.mode,session:d.session,locked:!!d.locked,ended:!!d.ended,queue:d.queue||[],grant:d.grant,speaker:d.speaker,members:d.members||[],prop:d.prop,hist:d.hist||[]};HEAD=+d.head||0;
   if(d.now)GH.setServerTime(d.now);
   if(d.meetingStart!==undefined)GH.setMeetingStart(d.meetingStart);
   if(SES.includes(d.session))GH.setSession(d.session);
   GH.setLocked(!!d.locked);
-  applyMembers(S0.members,first);
+  applyMembers(S0.members,first);rosterRender();
   GH.setQueue(S0.queue);
   const sp=d.speaker,all=(d.speakers||(sp?[sp]:[])).map(x=>({id:x.id,name:x.name,role:x.role,startedAt:x.startedAt}));
   prunePlayback(new Set(all.map(x=>x.id)));
@@ -1153,7 +1174,7 @@ function onWelcome(w){
   const my=w.me||{};meS=my;
   staff=claims.role==='m'||claims.role==='p'?claims.role:'';
   const s=w.state,sp=s.speaker;lastSpeaker=sp?sp.id:null;curProp=null;
-  S0={mode:s.mode,session:s.session,locked:!!s.locked,ended:!!s.ended,queue:s.queue||[],grant:s.grant,speaker:sp,members:s.members||[],prop:s.prop,hist:s.hist||[]};
+  S0={mode:s.mode,session:s.session,locked:!!s.locked,ended:!!s.ended,queue:s.queue||[],grant:s.grant,speaker:sp,members:s.members||[],prop:s.prop,hist:s.hist||[]};HEAD=+s.head||0;rosterRender();
   prevM.clear();S0.members.forEach(m=>prevM.set(m.id,{seat:m.seat,status:m.status,name:m.name,role:m.role}));
   const open=s.prop&&s.prop.status==='open'?Object.assign({silent:true,label:'#'+s.prop.id,myVote:my.vote||null},s.prop):null;
   if(open)curProp={id:s.prop.id,status:'open'};
@@ -1310,6 +1331,34 @@ $('agForm').addEventListener('submit',e=>{e.preventDefault();const t=$('agT').va
 $('agDur').innerHTML=[15,30,60,120,300].map(s=>'<button type="button" class="agb'+(s===30?' on':'')+'" data-act="dur" data-v="'+s+'">'+(s<60?s+'s':s/60+'m')+'</button>').join('');
 $('agRes').innerHTML='<button type="button" class="agb on" data-act="res" data-v="live">Live results</button><button type="button" class="agb" data-act="res" data-v="sealed">Sealed until close</button>';
 setInterval(()=>{if($('ag').classList.contains('on')&&S0.prop&&S0.prop.status==='open')agRender()},2000);
+
+let HEAD=0;
+const ROLE_ORDER={Chair:0,Proposer:1,Council:2,Curator:3,Member:4};
+function rosterRender(){
+  const mb=$('mb'),p=$('mem');if(!mb||!p)return;
+  const who=window.__GH_ME&&window.__GH_ME();
+  mb.classList.toggle('hide',!who||!!S0.ended);
+  const list=S0.members.slice().sort((a,b)=>{const o=(a.status==='OFFLINE')-(b.status==='OFFLINE');if(o)return o;const ra=ROLE_ORDER[a.role]!=null?ROLE_ORDER[a.role]:9,rb=ROLE_ORDER[b.role]!=null?ROLE_ORDER[b.role]:9;return ra-rb||String(a.name).localeCompare(String(b.name))});
+  const on=list.filter(m=>m.status!=='OFFLINE').length,total=Math.max(HEAD,on);
+  $('mbL').textContent=total+' online';
+  if(!p.classList.contains('on'))return;
+  $('mhC').textContent=total+' in the hall \u00b7 '+on+' seated';
+  const b=$('mBody');b.textContent='';
+  list.forEach(m=>{const row=el('div','mr'+(m.status==='OFFLINE'?' off':''));
+    row.appendChild(el('i',0,''));
+    row.appendChild(el('span','mn',String(m.name)+(who&&m.id===who.id?' (you)':'')));
+    row.appendChild(el('span','md','\u2022'));
+    const t=el('span','mt',m.role||'Member');t.dataset.r=m.role||'Member';row.appendChild(t);
+    if(m.status==='MUTED')row.appendChild(el('span','mx2','muted'));
+    if(m.status==='OFFLINE')row.appendChild(el('span','mx2','offline'));
+    b.appendChild(row)});
+  if(!list.length)b.appendChild(el('p','me','Nobody is seated yet.'));
+  if(total>on)b.appendChild(el('p','me',(total-on)+' more in the hall, not seated yet.'))}
+function memToggle(on){const p=$('mem');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);$('mb').setAttribute('aria-expanded',on);rosterRender()}
+$('mb').onclick=()=>memToggle();$('mx').onclick=()=>memToggle(false);
+$('mem').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')memToggle(false)});
+$('mem').addEventListener('pointerdown',e=>e.stopPropagation());$('mb').addEventListener('pointerdown',e=>e.stopPropagation());
+setInterval(rosterRender,3000);
 
 // ---------------- start ----------------
 try{const t=sessionStorage.getItem(TK);if(t&&!admit(t,true))sessionStorage.removeItem(TK)}catch(e){}
