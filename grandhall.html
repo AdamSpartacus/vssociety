@@ -44,7 +44,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (min-width:900px) and (min-height:520px){
   #map{left:auto;right:calc(var(--sar) + var(--gap));bottom:calc(var(--sab) + var(--gap) + 56px);width:min(460px,42vw);margin:0}
   #top{max-width:640px;right:auto;width:calc(100% - var(--sal) - var(--sar) - var(--gap)*2)}
-  #top #bOver{margin-left:auto}
 }
 @media (min-width:1400px){#map{width:520px}.s{max-height:40px}}
 /* landscape phones and any very short screen: compact chrome, side-docked map */
@@ -54,7 +53,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   #title small{font-size:11px}
   #hint{display:none}
   #top{right:auto;max-width:min(420px,55%)}
-  #top #bOver{margin-left:auto}
   #bot{left:auto;right:calc(var(--sar) + var(--gap));justify-content:flex-end}
   #top{top:calc(var(--sat) + var(--gap))}
   #map{left:auto;right:calc(var(--sar) + var(--gap));top:calc(var(--sat) + var(--gap));bottom:calc(var(--sab) + var(--gap) + 46px);max-height:none;width:min(380px,48vw);margin:0}
@@ -264,14 +262,108 @@ button.pill:active{transform:scale(.94);transition-duration:.12s}
 #agForm .agr{margin-bottom:8px}
 #agForm .agb{flex:1;min-height:36px;padding:7px 9px}
 .agq .agb{min-height:32px;padding:5px 10px;font-size:10.5px}
+/* ===================== XIII THEME + TAB LAYOUT ===================== */
+:root{--bg:#000;--panel:rgba(20,21,26,.62);--fg:#f0f1f4;--mute:#a9adb5;--dim:#7d8088;--line:rgba(255,255,255,.14);--acc:#dfe3ea;--seat:#2a2c33;
+  --silver:linear-gradient(#fff,#b9bfca);--glow:0 0 30px rgba(190,205,240,.25);--tabh:52px;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{background:#000;font-family:var(--sans)}
+/* glass: same neutral frosted panel as the mini app */
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(12,13,16,.72);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.glass::before{background:none}
+.pill{background:rgba(20,21,26,.55);border:1px solid var(--line);box-shadow:none;border-radius:99px}
+#title{font:600 12px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+#title small{font:400 11px var(--sans);letter-spacing:.02em;text-transform:none;color:var(--dim);margin-top:2px}
+/* buttons: pill outline, solid silver when active (mini app .btn / .btn.solid) */
+.btn.on,.sgb.on,.agb.on,.ch.on{background:var(--silver);color:#000;border-color:transparent;box-shadow:var(--glow)}
+button.pill:active{transform:scale(.96)}
+@media (hover:hover){button.pill:hover,.sgb:hover,.agb:hover,.gb:hover{border-color:rgba(255,255,255,.4);transform:none;box-shadow:none}.btn.on:hover,.sgb.on:hover,.agb.on:hover{border-color:transparent;box-shadow:var(--glow)}}
+/* segmented control (view switch + console sub-tabs) */
+.seg{display:flex;width:max-content;padding:3px;border:1px solid var(--line);border-radius:99px;background:rgba(20,21,26,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#vseg{margin-left:auto}
+.sgb{font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:none;border:0;border-radius:99px;padding:9px 16px;min-height:34px;transition:background .3s,color .3s}
+.seg.sub{width:100%;margin:0 0 10px;background:rgba(0,0,0,.25)}.seg.sub .sgb{flex:1;padding:9px 6px}
+/* bottom tab bar (mini app .tabs) */
+#tabs{position:fixed;z-index:7;left:calc(var(--sal) + var(--gap));right:calc(var(--sar) + var(--gap));bottom:calc(var(--sab) + var(--gap));display:flex;padding:6px;border-radius:99px;background:rgba(20,21,26,.62);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 12px 36px rgba(0,0,0,.55);max-width:460px;margin:0 auto}
+#tabs button{flex:1;position:relative;font:600 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:12px 0;border-radius:99px;transition:.35s}
+#tabs button.on{color:#000;background:var(--silver);box-shadow:var(--glow)}
+#tabs button.off{opacity:.45}
+#tabs button.has::after{content:"";position:absolute;top:9px;right:calc(50% - 30px);width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 8px var(--rd)}
+/* seat-to-seat arrows: round buttons on the screen edges */
+#bot{top:50%;bottom:auto;transform:translateY(-50%);justify-content:space-between;pointer-events:none}
+#bot .pill{pointer-events:auto;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+/* every panel docks in the same place, just above the tab bar */
+#map,#tw,#hint{bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 10px)}
+#map{border-radius:24px;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(12,13,16,.78);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+#map::before{content:"Seat map";display:block;text-align:center;font:600 10.5px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.scr{background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.s{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--mute);border-radius:8px}
+.s.hot{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff;box-shadow:none}
+.s.occ{background:rgba(255,90,85,.14);border-color:rgba(255,154,154,.45);color:#ff9a9a}
+.s.sel{background:var(--silver);color:#000;border-color:transparent;box-shadow:var(--glow)}
+#ag{left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 10px);width:min(460px,calc(100vw - var(--sal) - var(--sar) - var(--gap)*2));max-height:min(64vh,calc(100dvh - var(--sat) - var(--sab) - var(--tabh) - 90px));border-radius:24px;padding:16px}
+body.agopen #term,body.agopen #hint{opacity:0;pointer-events:none;visibility:hidden}
+#ag [data-t]{display:none}
+#ag[data-t="session"] .ags[data-t="session"],#ag[data-t="floor"] .ags[data-t="floor"],#ag[data-t="motion"] .ags[data-t="motion"]{display:block}
+#ag[data-t="motion"] #agForm[data-t="motion"]{display:block}
+#ag #agTabs{display:flex}#ag #agTabs.hide{display:none!important}
+#ag #agTabs button[data-t]{display:block}
+.agh b,.tag,.e,.toast b{color:var(--acc)}
+.agh b{font-size:10.5px;letter-spacing:.28em}
+.agx{border:1px solid var(--line);background:none;color:var(--mute)}
+.ags{border-top:1px solid var(--line)}
+/* console / terminal buttons -> pill outline, silver when on, soft red only for danger */
+.agb{border-radius:99px;border:1px solid var(--line);background:transparent;padding:9px 16px;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}
+.agb.red{color:#ff9a9a;border-color:rgba(255,154,154,.45);background:rgba(255,90,85,.06)}
+#agForm .agb{flex:1}#agForm .agb.red{flex:none;width:100%;margin-top:2px}
+#agForm input,#agForm textarea{border:1px solid var(--line);background:rgba(0,0,0,.35);border-radius:14px}
+.gb{border-radius:99px;border:1px solid var(--line);background:transparent;font:600 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.gb.main{background:var(--silver);color:#000;border-color:transparent;box-shadow:var(--glow)}
+.gb.main[data-m=queued]{background:rgba(255,193,90,.1);color:#ffc15a;border:1px solid rgba(255,193,90,.5);box-shadow:none}
+.gb.main[data-m=approved]{background:rgba(141,232,180,.1);color:#8de8b4;border:1px solid rgba(141,232,180,.5);box-shadow:none}
+.gb.ghost{color:var(--mute)}
+.ch{border-color:var(--line);background:transparent}
+.sw[aria-checked=true]{background:var(--silver);border-color:#fff;box-shadow:var(--glow)}
+.tx{border-radius:99px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(12,13,16,.6);border:1px solid var(--line);font:600 12px var(--sans);letter-spacing:.22em;text-transform:uppercase}
+.tx.rdy{border-color:rgba(255,255,255,.55);box-shadow:var(--glow)}
+.bx{background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.chip{border-color:var(--line)}
+.vr{border-color:var(--line)}
+.vr.sel{border-color:#fff}
+.toast .td{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+/* access gate */
+#gate{background:radial-gradient(ellipse at 50% 30%,rgba(70,72,80,.32),rgba(0,0,0,.93))}
+.e{font-size:10.5px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+#gCode{border:1px solid var(--line);background:rgba(0,0,0,.35)}
+#gCode:focus{border-color:rgba(255,255,255,.45);box-shadow:0 0 22px rgba(190,205,240,.18)}
+#gBtn{border:0;border-radius:99px;background:var(--silver);color:#000;box-shadow:var(--glow);font:600 12px var(--sans);letter-spacing:.18em;min-height:50px}
+#gBtn:disabled{opacity:.5}
+/* desktop: map, terminal and console all dock on the right */
+@media (min-width:900px) and (min-height:520px){
+  #map,#ag{left:auto;right:calc(var(--sar) + var(--gap));transform:none;width:min(460px,42vw);margin:0}
+  #tw{justify-content:flex-end;padding-right:calc(var(--sar) + var(--gap))}
+  #tabs{left:50%;right:auto;transform:translateX(-50%);width:460px;margin:0}
+}
+/* short landscape screens */
+@media (max-height:520px){
+  :root{--tabh:44px}
+  #tabs button{padding:9px 0}
+  #bot{left:calc(var(--sal) + var(--gap));right:calc(var(--sar) + var(--gap))}
+  #map,#ag{left:auto;right:calc(var(--sar) + var(--gap));transform:none;top:calc(var(--sat) + var(--gap));bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 8px);width:min(380px,48vw);max-height:none;margin:0}
+  #tw{bottom:calc(var(--sab) + var(--gap) + var(--tabh) + 8px)}
+}
+@media (max-width:360px){#tabs button{font-size:10px;letter-spacing:.06em}.sgb{padding:9px 12px}}
+#bAg{display:none!important}
+#top{gap:6px}
+#title.pill{padding:8px 12px;font-size:11.5px;letter-spacing:.12em}
+.sgb{padding:9px 13px;letter-spacing:.1em}
+#agForm button[type=submit]{background:var(--silver);color:#000;border:0;box-shadow:var(--glow)}
+
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Interactive 3D view of the Grand Hall"></canvas>
 <div id="msg" role="alert"></div>
 <div class="bar" id="top">
   <div class="pill" id="title">THE GRAND HALL<small id="sub">Overview · all 100 seats</small></div>
-  <button class="pill btn hide" id="bAg" aria-expanded="false" aria-controls="ag">Console</button>
-  <button class="pill btn" id="bOver">Overview</button>
-  <button class="pill btn" id="bFront">Front</button>
+  <button class="pill btn hide" id="bAg" aria-expanded="false" aria-controls="ag" tabindex="-1">Console</button>
+  <div class="seg" id="vseg" role="group" aria-label="Camera view"><button class="sgb" id="bOver" type="button">Overview</button><button class="sgb" id="bFront" type="button">Front</button></div>
 </div>
 <div id="hint">Tap a seat to see the screen from there. Drag to look around, pinch to zoom.</div>
 <div id="map"></div>
@@ -325,13 +417,20 @@ button.pill:active{transform:scale(.94);transition-duration:.12s}
 </div></div>
 <div class="bar" id="bot">
   <button class="pill btn hide" id="bPrev">‹</button>
-  <button class="pill btn" id="bMap">Seat map</button>
+  <button class="pill btn hide" id="bMap" tabindex="-1" aria-hidden="true">Seat map</button>
   <button class="pill btn hide" id="bNext">›</button>
 </div>
-<div id="ag" class="glass" role="dialog" aria-label="Chair console">
+<nav id="tabs" role="tablist" aria-label="Hall sections">
+  <button type="button" role="tab" data-t="hall" class="on" aria-selected="true">Hall</button>
+  <button type="button" role="tab" data-t="seats" aria-selected="false">Seats</button>
+  <button type="button" role="tab" data-t="floor" id="tFloor" class="off" aria-selected="false">Floor</button>
+  <button type="button" role="tab" data-t="chair" id="tChair" class="hide" aria-selected="false">Chair</button>
+</nav>
+<div id="ag" class="glass" role="dialog" aria-label="Chair console" data-t="session">
   <div class="agh"><b>CONSOLE</b><span class="rl" id="agRole"></span><button class="agx" id="agX" aria-label="Close console">&#10005;</button></div>
+  <div class="seg sub" id="agTabs" role="tablist" aria-label="Console sections"><button class="sgb on" type="button" data-t="session">Session</button><button class="sgb" type="button" data-t="floor">Floor</button><button class="sgb" type="button" data-t="motion">Motion</button></div>
   <div id="agBody"></div>
-  <form id="agForm" class="ags hide" autocomplete="off" novalidate>
+  <form id="agForm" data-t="motion" class="ags hide" autocomplete="off" novalidate>
     <h3>Put a motion to the hall</h3>
     <input id="agT" maxlength="80" placeholder="Motion title" aria-label="Motion title">
     <textarea id="agD" maxlength="300" placeholder="Details (optional)" aria-label="Motion details"></textarea>
@@ -1083,7 +1182,7 @@ function leaveHall(msg){noRetry=true;clearTimeout(retryT);clearTimeout(refT);cle
   try{sessionStorage.removeItem(TK)}catch(e){}
   if(GH.state.seated)GH.rejectSeat('');
   GH.setSpeaker(null);GH.setQueue([]);GH.setMembers([]);prevM.clear();dropProp();GH.setLocked(false);GH.setSession('OPEN');
-  $('bAg').classList.add('hide');$('ag').classList.remove('on');
+  $('bAg').classList.add('hide');$('ag').classList.remove('on');document.body.classList.remove('agopen');
   $('gate').classList.remove('off');$('gErr').textContent=msg||'';$('gBtn').disabled=false}
 async function refreshTicket(){
   if(!ticket)return false;
@@ -1138,35 +1237,37 @@ let endArm=0,formDur=30,formLive=true;
 function agBtn(label,act,data,cls){const b=el('button','agb'+(cls?' '+cls:''),label);b.dataset.act=act;if(data)for(const k in data)b.dataset[k]=data[k];return b}
 function agRender(){
   const p=$('ag');if(!staff||!p.classList.contains('on')){$('bAg').classList.toggle('has',!!(S0.prop&&S0.prop.status==='open'));return}
-  const b=$('agBody'),isM=staff==='m',keep=b.scrollTop;b.textContent='';$('agRole').textContent=isM?'Chair':'Proposer';
+  const b=$('agBody'),isM=staff==='m',keep=b.scrollTop;b.textContent='';$('agTabs').classList.toggle('hide',!isM);if(!isM)p.dataset.t='motion';syncAgTabs();$('agRole').textContent=isM?'Chair':'Proposer';
   if(isM){
-    const f=el('div','ags');f.appendChild(el('h3',0,'Session'));const r=el('div','agr');
+    const f=el('div','ags');f.dataset.t='session';f.appendChild(el('h3',0,'Session'));const r=el('div','agr');
     SES.forEach(k=>r.appendChild(agBtn(SESL[k],'session',{v:k},S0.session===k?'on':'')));f.appendChild(r);
     const r3=el('div','agr');r3.appendChild(agBtn(S0.locked?'Unlock meeting':'Lock meeting','lock',null,S0.locked?'on':''));
     if(S0.speaker)r3.appendChild(agBtn('Release floor','release',null,'red'));
     r3.appendChild(S0.ended?agBtn('Start new meeting','start',null):agBtn(endArm>Date.now()?'Tap again to end':'End meeting','end',null,'red'));f.appendChild(r3);
     $('agBody').appendChild(f);
-    const q=el('div','ags');q.appendChild(el('h3',0,'Hands raised'));
+    const q=el('div','ags');q.dataset.t='floor';q.appendChild(el('h3',0,'Hands raised'));
     if(!S0.queue.length)q.appendChild(el('p',0,'No hands raised.'));
     S0.queue.forEach((x,i)=>{const row=el('div','agq');row.appendChild(el('i',0,String(i+1)));row.appendChild(el('span',0,nameOf(x.id)));
       if(S0.mode==='moderated')row.appendChild(agBtn('Give floor','grant',{id:x.id}));q.appendChild(row)});
     if(S0.grant)q.appendChild(el('p',0,'Floor granted to '+nameOf(S0.grant.id)+'.'));
     b.appendChild(q);
-    const ml=el('div','ags');ml.appendChild(el('h3',0,'Seated members ('+S0.members.length+')'));
+    const ml=el('div','ags');ml.dataset.t='floor';ml.appendChild(el('h3',0,'Seated members ('+S0.members.length+')'));
     S0.members.forEach(m=>{const row=el('div','agq');row.appendChild(el('span',0,m.name+(m.role!=='Member'?' · '+m.role:'')+(m.status!=='ONLINE'?' · '+m.status.toLowerCase():'')));
       if(S0.mode==='moderated'||S0.session==='EMERGENCY')row.appendChild(agBtn('Floor','grant',{id:m.id}));
       row.appendChild(agBtn(m.status==='MUTED'?'Unmute':'Mute','mute',{id:m.id,on:m.status==='MUTED'?'0':'1'}));ml.appendChild(row)});
     if(!S0.members.length)ml.appendChild(el('p',0,'Nobody is seated.'));b.appendChild(ml)}
-  const m=el('div','ags');m.appendChild(el('h3',0,'Motion'));const pr=S0.prop;
+  const m=el('div','ags');m.dataset.t='motion';m.appendChild(el('h3',0,'Motion'));const pr=S0.prop;
   if(!pr)m.appendChild(el('p',0,'No motion before the hall.'));
   else{m.appendChild(el('div','agm',pr.title));if(pr.description)m.appendChild(el('div','agd',pr.description));
     const tot=pr.total;m.appendChild(el('div','agc',(pr.status==='open'?'Open · ':'Closed · '+String(pr.result||'').toUpperCase()+' · ')+tot+' of '+pr.eligible+' voted'+(pr.yes!=null?' · Yes '+pr.yes+' · No '+pr.no+' · Abstain '+pr.abstain:' · results sealed')+' · by '+pr.by));
     if(pr.status==='open')m.appendChild(agBtn('Close vote','close',{id:pr.id},'red'))}
   b.appendChild(m);
-  if(S0.hist.length){const h=el('div','ags');h.appendChild(el('h3',0,'Earlier motions'));S0.hist.slice().reverse().forEach(x=>h.appendChild(el('div','agh2',x.title+' — '+String(x.result||'closed').toUpperCase()+' ('+x.yes+'/'+x.no+'/'+x.abstain+')')));b.appendChild(h)}
+  if(S0.hist.length){const h=el('div','ags');h.dataset.t='motion';h.appendChild(el('h3',0,'Earlier motions'));S0.hist.slice().reverse().forEach(x=>h.appendChild(el('div','agh2',x.title+' — '+String(x.result||'closed').toUpperCase()+' ('+x.yes+'/'+x.no+'/'+x.abstain+')')));b.appendChild(h)}
   $('agForm').classList.toggle('hide',!!(pr&&pr.status==='open')||S0.ended||S0.session==='ARCHIVE');
   $('bAg').classList.toggle('has',!!(pr&&pr.status==='open'));b.scrollTop=keep}
-function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);$('bAg').setAttribute('aria-expanded',on);if(on)agRender()}
+function syncAgTabs(){const t=$('ag').dataset.t;$('agTabs').querySelectorAll('button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
+$('agTabs').addEventListener('click',e=>{const x=e.target.closest('button[data-t]');if(!x)return;$('ag').dataset.t=x.dataset.t;syncAgTabs();$('agBody').scrollTop=0});
+function agToggle(on){const p=$('ag');on=on==null?!p.classList.contains('on'):on;p.classList.toggle('on',on);document.body.classList.toggle('agopen',on);$('bAg').setAttribute('aria-expanded',on);if(on)agRender()}
 $('bAg').onclick=()=>agToggle();$('agX').onclick=()=>agToggle(false);
 $('ag').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')agToggle(false)});
 $('ag').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,d=b.dataset;
@@ -1186,5 +1287,38 @@ setInterval(()=>{if($('ag').classList.contains('on')&&S0.prop&&S0.prop.status===
 // ---------------- start ----------------
 try{const t=sessionStorage.getItem(TK);if(t&&!admit(t,true))sessionStorage.removeItem(TK)}catch(e){}
 window.__GH_NET={get ws(){return ws}};
+})();
+</script>
+<script>
+// ===== Tab controller: one tab bar drives the seat map, member terminal and chair console =====
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const tabs=$('tabs'),map=$('map'),term=$('term'),ag=$('ag'),bAg=$('bAg'),tChair=$('tChair'),tFloor=$('tFloor'),hint=$('hint');
+const seated=()=>term.classList.contains('on');
+const cur=()=>ag.classList.contains('on')?'chair':map.classList.contains('open')?'seats':(seated()&&term.dataset.x==='1')?'floor':'hall';
+function paint(){const c=cur();
+  tabs.querySelectorAll('button[data-t]').forEach(b=>{const on=b.dataset.t===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+  tFloor.classList.toggle('off',!seated());hint.classList.toggle('hide',c!=='hall')}
+function closeOthers(k){
+  if(k!=='seats'&&map.classList.contains('open'))$('bMap').click();
+  if(k!=='floor'&&term.dataset.x==='1')$('tp').click();
+  if(k!=='chair'&&ag.classList.contains('on'))$('agX').click()}
+function go(k){
+  if(k==='floor'&&!seated()){const g=window.GrandHall;if(g&&g.notify)g.notify('Floor','Take a seat to use the floor controls.');k='seats'}
+  closeOthers(k);
+  if(k==='seats'&&!map.classList.contains('open'))$('bMap').click();
+  else if(k==='floor'&&term.dataset.x!=='1')$('tp').click();
+  else if(k==='chair'&&!ag.classList.contains('on'))bAg.click();
+  paint()}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)go(b.dataset.t)});
+tabs.addEventListener('pointerdown',e=>e.stopPropagation());
+const mo=new MutationObserver(paint);
+mo.observe(map,{attributes:true,attributeFilter:['class']});
+mo.observe(term,{attributes:true,attributeFilter:['class','data-x']});
+mo.observe(ag,{attributes:true,attributeFilter:['class']});
+const sync=()=>{tChair.classList.toggle('hide',bAg.classList.contains('hide'));tChair.classList.toggle('has',bAg.classList.contains('has'));
+  if(tChair.classList.contains('hide')&&cur()==='chair')paint()};
+new MutationObserver(sync).observe(bAg,{attributes:true,attributeFilter:['class']});
+sync();paint();
 })();
 </script></body></html>
