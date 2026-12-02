@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8MhCi5g/q9LX6kRQfyc8lEXSVLpcB4OoKuvsNHFjV+I=' 'sha256-cmbj25qBvgcazVhlAaRONVvS8Wx69pPAt9QWTEyaC2w=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DeTf3c7s7LWMHy8sWRlCVHxC2NgulFU4Tohya8ee6HA=' 'sha256-/nDEGd7fy6jId786knkCVKAq97loX13Q1kfZpnz50Rg=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark">
@@ -38,6 +38,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20;background:var(--bg);color:var(--mute);line-height:1.5}
 #msg.on{display:flex}
 .hide{display:none!important}
+body.seatlock #bLeave,body.seatlock #vseg,body.seatlock #bPrev,body.seatlock #bNext{display:none!important}
 /* small phones */
 @media (max-width:360px){.pill{padding:8px 11px}#title{font-size:13px}#hint{font-size:11px}}
 /* tablets and up: roomier controls, bounded widths */
@@ -730,6 +731,7 @@ function goSeatRaw(s,cb){
   closeMap();mark();
 }
 function goOver(v){
+  if(seatLocked())return;
   if(seated||seatBusy)unsit();
   v=OVV[v]?v:curView;
   if(mode==='over'&&v===curView)return;
@@ -740,7 +742,7 @@ function goOver(v){
   $('bOver').classList.toggle('on',v==='back');$('bFront').classList.toggle('on',v==='front');
   $('bPrev').classList.add('hide');$('bNext').classList.add('hide');mark();
 }
-function step(d){if(!sel||seatBusy)return;if(sel.hot)d=-d;let c=sel.col+d,n;while((n=S.find(s=>s.row===sel.row&&s.col===c))&&occ.has(n.i)&&occ.get(n.i)!==ME)c+=d;if(n)goSeat(n)}
+function step(d){if(!sel||seatBusy||seatLocked())return;if(sel.hot)d=-d;let c=sel.col+d,n;while((n=S.find(s=>s.row===sel.row&&s.col===c))&&occ.has(n.i)&&occ.get(n.i)!==ME)c+=d;if(n)goSeat(n)}
 // seat map
 const mp=$('map');let h='<div class="scr"></div><div class="lbl">SCREEN</div><div class="grid"><i>HOT</i><span></span><span></span><span></span>';
 for(let c=1;c<=5;c++)h+='<button class="s hot" data-r="0" data-c="'+c+'">'+c+'</button>';
@@ -847,6 +849,7 @@ const online=()=>HALL.conn.state!=='offline';
 const term=$('term'),txB=$('txB');
 const setX=on=>{term.dataset.x=on?'1':'0';lastAct=Date.now()};
 function ui(){
+  syncSeatLock();
   if(!seated)return;
   const arch=HALL.session==='ARCHIVE',idx=queue.indexOf(ME.id),c=curSpeaker(),sec=spkSecs(),off_=!online();
   $('tMeet').textContent=HALL.meetingStart?fmtH((nowS()-HALL.meetingStart)/1000):'—';
@@ -897,9 +900,13 @@ $('tp').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preven
 term.addEventListener('pointerdown',()=>{lastAct=Date.now()});term.addEventListener('focusin',()=>{lastAct=Date.now()});
 // ---- sit / leave ----
 const _goSeatRaw=goSeatRaw;
+function isChair(){try{const m=window.__GH_ME&&window.__GH_ME();return !!(m&&m.chair)}catch(e){return false}}
+function seatLocked(){return !!(HALL.locked&&seated&&!isChair())}
+function syncSeatLock(){const on=seatLocked();document.body.classList.toggle('seatlock',on);const h=$('hint');if(h){if(on)h.textContent='Meeting locked · your seat is held until the chair unlocks.';else if(h.dataset.lk==='1'&&seated)h.textContent='Drag to look around, pinch or scroll to zoom.';h.dataset.lk=on?'1':''}}
 function canHot(){try{const m=window.__GH_ME&&window.__GH_ME();return !!(m&&m.co)}catch(e){return false}}
 function goSeat(s){
   if(seatBusy)return;
+  if(seatLocked()){notify('Meeting Locked','Seats cannot be changed while the meeting is locked.');return}
   if(s&&s.hot&&!canHot()){notify('Council Only','Hot seats are reserved for Council members.');return}
   const o=occ.get(s.i);
   if(o&&o!==ME){notify('Seat Occupied',o.name+' is seated here.');return}
@@ -917,7 +924,7 @@ function unsit(silent){wantLive=false;clearTimeout(seatTO);glowT=0;const was=sea
   term.classList.remove('on');term.dataset.x='0';document.body.classList.remove('seated');
   renderSpk();occSync();renderProp();
   if(was&&!silent)emit('seat:leave',from);
-  if(wasSeated&&!silent)notify('Member Left','You left your seat and returned to spectator mode.')}
+  if(wasSeated&&!silent)notify('Member Left','You left your seat and returned to spectator mode.');syncSeatLock()}
 // ---- members (server -> UI) ----
 function applyMember(d){
   if(!d||d.id==null||d.id===ME.id)return null;
@@ -955,7 +962,7 @@ function restoreSeat(row,col){const s=col===undefined?seatAt(row):seatAt({row,co
 // ---- session / settings ----
 function setSession(k){if(!SESS[k])return;const first=!$('ses').dataset.init;if(!first&&HALL.session===k)return;HALL.session=k;const s=$('ses');s.dataset.k=k;s.dataset.init=1;s.style.setProperty('--c',SESS[k].c);$('sesL').textContent=SESS[k].l;
   if(!first)notify('Session Changed',SESS[k].l);if(k==='ARCHIVE'&&txOn)stopTx();ui()}
-function setLocked(v){v=!!v;if(HALL.locked===v)return;HALL.locked=v;notify(v?'Meeting Locked':'Meeting Unlocked',v?'New members cannot take a seat.':'Seats are open again.')}
+function setLocked(v){v=!!v;if(HALL.locked===v)return;HALL.locked=v;syncSeatLock();notify(v?'Meeting Locked':'Meeting Unlocked',v?(seated&&!isChair()?'Seats are fixed until the chair unlocks.':'New members cannot take a seat.'):'Seats are open again.')}
 function endMeeting(o){notify('Meeting Ended',(o&&o.reason)||'The session has been closed.');if(txOn)stopTx();floor='idle';reqPending=false;grant=null;queue=[];speaker=null;renderSpk();statusRefresh();ui()}
 // ---- proposals + live voting (server -> UI) ----
 const pRows={};document.querySelectorAll('.vr').forEach(b=>pRows[b.dataset.v]={b,p:b.querySelector('.vp'),f:b.querySelector('.vf')});
@@ -1218,6 +1225,7 @@ function connect(){
 function scheduleRetry(){retryT=setTimeout(connect,Math.min(8000,700*Math.pow(2,retry++))+Math.random()*1000)}
 function onErr(d){const c=d.code,m=d.msg||'';
   if(c==='seat'||c==='locked'||c==='private'||c==='ended'||c==='hot')GH.rejectSeat(m);
+  else if(c==='seatlock')GH.notify('Meeting Locked',m||'Seats cannot be changed while the meeting is locked.');
   else if(c==='vote')GH.voteRejected(m);
   else if(c==='replaced'){noRetry=true;leaveHall(m||'You entered the hall from another device.')}
   else if(c==='busy'){GH.notify('Hall busy',m)}
@@ -1238,7 +1246,7 @@ async function refreshTicket(){
 function planRefresh(){clearTimeout(refT);if(!claims)return;const ms=Math.max(30000,(claims.exp-Date.now()/1000-15*60)*1000);
   refT=setTimeout(async function tick(){const ok=await refreshTicket();if(ok===false)leaveHall('Your session has ended. Enter your code again.');else if(ok===null&&claims&&claims.exp>Date.now()/1000)refT=setTimeout(tick,60000)},ms)}
 let joinedAt=null;
-window.__GH_ME=()=>claims?{id:String(claims.sub||''),name:String(claims.name||'Member'),role:roleLabel(claims.role),co:!!claims.co,joined:joinedAt}:null;
+window.__GH_ME=()=>claims?{chair:claims.role==='m',id:String(claims.sub||''),name:String(claims.name||'Member'),role:roleLabel(claims.role),co:!!claims.co,joined:joinedAt}:null;
 function admit(t,silent){
   const c=parseTicket(t);if(!c)return false;
   ticket=t;claims=c;document.body.classList.toggle('nc',!c.co);admitted=true;
