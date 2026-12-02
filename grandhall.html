@@ -342,8 +342,8 @@ button.pill:active{transform:scale(.94);transition-duration:.12s}
 <div id="gate"><form id="gForm" class="glass" autocomplete="off" novalidate>
   <span class="e">ACCESS TERMINAL</span>
   <h1>THE GRAND HALL</h1>
-  <p>Members only. Enter your member code to be admitted.<br>One voice is heard at a time.</p>
-  <input id="gCode" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="VC-26Q4-0000-0000-0000" aria-label="Member code">
+  <p>Enter the meeting code from the XIII mini app to be admitted.<br>Member codes are not accepted here.</p>
+  <input id="gCode" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="MT-XXXX-XXXX-XXXX" aria-label="Meeting code">
   <div id="gErr" role="alert"></div>
   <button id="gBtn" type="submit">ADMIT</button>
 </form></div>
@@ -895,7 +895,7 @@ let last=performance.now();
 const GH=window.GrandHall;if(!GH){console.error('GrandHall API missing');return}
 const HALL_API='https://grandhall.vssadam.workers.dev',HALL_WS=HALL_API.replace(/^http/,'ws')+'/ws',TK='gh_ticket';
 const $=id=>document.getElementById(id);
-const CODE_RE=/^VC\d{2}Q[1-4][0-9A-F]{4}\d{4}[0-9A-HJKMNP-TV-Z]{4}$/;
+const CODE_RE=/^MT[A-Z0-9]{12}$/;
 const SES=['OPEN','COUNCIL'];
 let ws=null,ticket=null,claims=null,retry=0,retryT=0,pingT=0,pingAt=0,refT=0,noRetry=false,everOpen=false,failOpen=0,admitted=false;
 let streaming=false,txWant=false,staff='',curProp=null,gotWelcome=false,lastSpeaker=null,ended=false;
@@ -1064,7 +1064,7 @@ function connect(){
       case'ended':ended=true;GH.endMeeting({reason:d.msg});break;
       case'err':onErr(d);break}};
   sock.onclose=ev=>{if(ws!==sock)return;clearInterval(pingT);streaming=false;txWant=false;if(GH.state.transmitting)GH.forceStop();
-    if(ev.code===4401||ev.code===4403){leaveHall('Your session has ended. Enter your code again.');return}
+    if(ev.code===4401||ev.code===4403){leaveHall('Your session has ended. Enter the meeting code again.');return}
     if(ev.code===4402){leaveHall('You have been removed from the hall.');return}
     if(ev.code===4008&&!noRetry){GH.setConnection({state:'offline',ping:null});retryT=setTimeout(connect,20000);return}
     if(noRetry)return;
@@ -1105,10 +1105,11 @@ function admit(t,silent){
 $('gate').addEventListener('keydown',e=>e.stopPropagation());
 $('gForm').addEventListener('submit',async e=>{e.preventDefault();ensureAC();
   const raw=$('gCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),err=$('gErr'),btn=$('gBtn');
-  if(!CODE_RE.test(raw)){err.textContent='Enter your full member code.';return}
-  const code=raw.slice(0,2)+'-'+raw.slice(2,6)+'-'+raw.slice(6,10)+'-'+raw.slice(10,14)+'-'+raw.slice(14);
+  if(/^VC/.test(raw)){err.textContent='Member codes are not accepted. Use the meeting code from the XIII mini app.';return}
+  if(!CODE_RE.test(raw)){err.textContent='Enter your full meeting code (MT-XXXX-XXXX-XXXX).';return}
+  const code=raw.slice(0,2)+'-'+raw.slice(2,6)+'-'+raw.slice(6,10)+'-'+raw.slice(10,14);
   err.textContent='';btn.disabled=true;btn.textContent='VERIFYING…';
-  try{const r=await fetch(HALL_API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})}),j=await r.json();
+  try{const r=await fetch(HALL_API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,type:'meeting'})}),j=await r.json();
     if(j&&j.ok&&j.ticket&&admit(j.ticket)){}else err.textContent=(j&&j.error)||'Access denied.'}
   catch(x){err.textContent='The hall cannot be reached. Try again shortly.'}
   btn.disabled=false;btn.textContent='ADMIT'});
