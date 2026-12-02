@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OfKHw4txt9o83vZS8QuZM5WWVx8EA6XK7g1ihVAQ/M=' 'sha256-wP6a1XB2tjP5amcp9zAnFDD4c9owXG/75NA/ypexLBo=' 'sha256-hysP3dEbKujEYpfobXIlDDbwruoCog7nM0kuxLnrkEw=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OfKHw4txt9o83vZS8QuZM5WWVx8EA6XK7g1ihVAQ/M=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark">
@@ -1025,7 +1025,7 @@ const online=()=>!!ws&&ws.readyState===1;
 const send=o=>{if(online()){ws.send(typeof o==='string'?o:JSON.stringify(o));return true}return false};
 const b64j=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 const parseTicket=t=>{try{const p=b64j(String(t).split('.')[1]);if(!p||!p.sub||typeof p.exp!=='number'||p.exp<Date.now()/1000+5)return null;return p}catch(e){return null}};
-const roleLabel=r=>r==='m'?'Chair':r==='p'?'Proposer':'Member';
+const roleLabel=r=>r==='m'?'Chair':r==='p'?'Proposer':r==='c'?'Council':r==='k'?'Curator':'Member';
 
 // ---------------- audio ----------------
 let AC=null;
@@ -1330,7 +1330,7 @@ function fillCard(host){const m=me();if(!m)return;buildCard(host);const r=host.f
   set('.pc-n',m.name);set('span.pc-c',m.role);
   set('[data-f=seat]',seated()?($('tpPos').textContent||'Seated'):'Not seated');
   set('[data-f=joined]',m.joined?new Date(m.joined).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—');
-  set('[data-f=acc]',m.co?'Council':'General');
+  set('[data-f=acc]',m.co?'Council':m.role==='Curator'?'Curator':'General');
   const id=m.id.replace(/[^A-Za-z0-9]/g,'').slice(-6).toUpperCase();set('[data-f=id]',id?'•••• '+id:'—')}
 const fillCards=()=>{fillCard($('pcT'));fillCard($('pcP'))};
 const cur=()=>ag.classList.contains('on')?'chair':map.classList.contains('open')?'seats':pcp.classList.contains('on')?'floor':(seated()&&term.dataset.x==='1')?'floor':'hall';
