@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OfKHw4txt9o83vZS8QuZM5WWVx8EA6XK7g1ihVAQ/M=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8MhCi5g/q9LX6kRQfyc8lEXSVLpcB4OoKuvsNHFjV+I=' 'sha256-J7iV5e6qlsvCdvJDVmvJ528U4Zo8235j2EzL7Z/QBaI=' 'sha256-HLKgdpPO8O79J41HEWK5zAwlubM1xdMVJBd37X2/9jQ=' 'sha256-S/pnZNashyGUA462gp+dq3k6NoujETkZxpC4oMh7+0M=' https://cdnjs.cloudflare.com blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://grandhall.vssadam.workers.dev wss://grandhall.vssadam.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="dark">
@@ -698,6 +698,7 @@ const apply=()=>{if(mode==='over'){cam.position.copy(OV.p);cam.rotation.set(ov.p
   else if(mode==='pov'){cam.rotation.set(pitch,yaw,0,'YXZ');cam.fov=eff(fov)}cam.updateProjectionMatrix()};
 function fly(to,done){tw={t:0,p0:cam.position.clone(),q0:cam.quaternion.clone(),f0:cam.fov,to,done};mode='fly'}
 function goSeatRaw(s,cb){
+  if(s&&s.hot&&!canHot())return;
   if(sel&&sel!==s)place(sel,1);sel=s;hov=null;recolor();place(s,0);seatMesh.instanceMatrix.needsUpdate=true;
   const pp=povPose(s);pitch=pp.pt;byaw=s.hot?HOTYAW:BASEYAW;yaw=byaw;fov=55;if(s.hot)curView='front';
   const wasOver=mode==='over';
@@ -738,7 +739,7 @@ const ptr=new Map();let moved=0,t0=0,pd=0;const ray=new THREE.Raycaster(),v2=new
 const pick=(x,y)=>{const r=cv.getBoundingClientRect();v2.set((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObject(seatMesh)[0],hh=ray.intersectObjects(hotProx,false)[0];const a=h?S[h.instanceId]:null,b=hh?hh.object.userData.seat:null;return a&&b?(h.distance<hh.distance?a:b):(a||b)};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;t0=performance.now();if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 cv.addEventListener('pointermove',e=>{
-  if(!ptr.has(e.pointerId)){if(mode==='over'&&e.pointerType==='mouse'){let s=pick(e.clientX,e.clientY);if(s&&occ.has(s.i))s=null;if(s!==hov){hov=s;recolor();cv.style.cursor=s?'pointer':'default'}}return}
+  if(!ptr.has(e.pointerId)){if(mode==='over'&&e.pointerType==='mouse'){let s=pick(e.clientX,e.clientY);if(s&&(occ.has(s.i)||(s.hot&&!canHot())))s=null;if(s!==hov){hov=s;recolor();cv.style.cursor=s?'pointer':'default'}}return}
   const o=ptr.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(mode==='fly')return;
   if(ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom(pd/d);pd=d;return}
   if(mode==='over'){const k=ov.fov/72*.0045;ov.yaw=Math.max(OV.yaw-OV.dyaw,Math.min(OV.yaw+OV.dyaw,ov.yaw+dx*k));ov.pitch=Math.max(OV.pmin,Math.min(OV.pmax,ov.pitch+dy*k))}
@@ -875,8 +876,10 @@ $('tp').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preven
 term.addEventListener('pointerdown',()=>{lastAct=Date.now()});term.addEventListener('focusin',()=>{lastAct=Date.now()});
 // ---- sit / leave ----
 const _goSeatRaw=goSeatRaw;
+function canHot(){try{const m=window.__GH_ME&&window.__GH_ME();return !!(m&&m.co)}catch(e){return false}}
 function goSeat(s){
   if(seatBusy)return;
+  if(s&&s.hot&&!canHot()){notify('Council Only','Hot seats are reserved for Council members.');return}
   const o=occ.get(s.i);
   if(o&&o!==ME){notify('Seat Occupied',o.name+' is seated here.');return}
   if(seated){occ.delete(mySeat.i);const from=mySeat;mySeat=s;ME.seat=s.i;occ.set(s.i,ME);$('tpPos').textContent=posTxt(s);occSync();emit('seat:change',{from:seatInfo(from),to:seatInfo(s)});_goSeatRaw(s);return}
@@ -926,7 +929,7 @@ function grantFloor(o){if(!seated)return;floor='approved';reqPending=false;grant
 function revokeFloor(o){wantLive=false;if(txOn)stopTx();const had=floor!=='idle';floor='idle';reqPending=false;grant=null;if(had&&!(o&&o.silent))notify('Floor Released',(o&&o.reason)||'Your turn has ended.');ui()}
 function floorDenied(reason){wantLive=false;floor='idle';reqPending=false;notify('Request Declined',reason||'The floor request was not accepted.');ui()}
 function rejectSeat(reason){if(!(seated||seatBusy))return;unsit(true);goOver();notify('Seat Unavailable',reason||'That seat could not be taken.')}
-function restoreSeat(row,col){const s=col===undefined?seatAt(row):seatAt({row,col});if(!s||seated||seatBusy)return false;const o=occ.get(s.i);if(o&&o!==ME)return false;
+function restoreSeat(row,col){const s=col===undefined?seatAt(row):seatAt({row,col});if(!s||seated||seatBusy)return false;if(s.hot&&!canHot())return false;const o=occ.get(s.i);if(o&&o!==ME)return false;
   seatBusy=true;sel=s;hov=null;recolor();_goSeatRaw(s,()=>sit(s,true));return true}
 // ---- session / settings ----
 function setSession(k){if(!SESS[k])return;const first=!$('ses').dataset.init;if(!first&&HALL.session===k)return;HALL.session=k;const s=$('ses');s.dataset.k=k;s.dataset.init=1;s.style.setProperty('--c',SESS[k].c);$('sesL').textContent=SESS[k].l;
