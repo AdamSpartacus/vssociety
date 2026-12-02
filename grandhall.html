@@ -895,7 +895,7 @@ let last=performance.now();
 const GH=window.GrandHall;if(!GH){console.error('GrandHall API missing');return}
 const HALL_API='https://grandhall.vssadam.workers.dev',HALL_WS=HALL_API.replace(/^http/,'ws')+'/ws',TK='gh_ticket';
 const $=id=>document.getElementById(id);
-const CODE_RE=/^MT[A-Z0-9]{12}$/;
+const CODE_RE=/^MT[0-9A-HJKMNP-TV-Z]{12}$/;
 const SES=['OPEN','COUNCIL'];
 let ws=null,ticket=null,claims=null,retry=0,retryT=0,pingT=0,pingAt=0,refT=0,noRetry=false,everOpen=false,failOpen=0,admitted=false;
 let streaming=false,txWant=false,staff='',curProp=null,gotWelcome=false,lastSpeaker=null,ended=false;
